@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport"
+      content="width=device-width, initial-scale=1">
+
+<title>Estate AI ÔÇö Viewing Dashboard</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: #f5f7fb;
+    color: #17233b;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+header {
+    background: white;
+    padding: 26px 6%;
+    border-bottom: 1px solid #e5eaf2;
+}
+
+.brand {
+    font-size: 25px;
+    font-weight: 800;
+    color: #234d9b;
+}
+
+.subtitle {
+    color: #78849a;
+    font-size: 13px;
+    margin-top: 7px;
+}
+
+main {
+    max-width: 1250px;
+    margin: 40px auto;
+    padding: 0 24px;
+}
+
+h1 {
+    margin-bottom: 8px;
+    font-size: 30px;
+}
+
+.description {
+    color: #69768d;
+    font-size: 14px;
+    margin-bottom: 30px;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns:
+        repeat(auto-fit, minmax(180px, 1fr));
+    gap: 16px;
+    margin-bottom: 30px;
+}
+
+.stat {
+    padding: 25px;
+    border: 1px solid #e5eaf2;
+    border-radius: 14px;
+    background: white;
+}
+
+.stat strong {
+    display: block;
+    font-size: 34px;
+    color: #234d9b;
+    margin-bottom: 10px;
+}
+
+.stat span {
+    color: #69768d;
+    font-size: 13px;
+}
+
+.panel {
+    background: white;
+    border: 1px solid #e5eaf2;
+    border-radius: 15px;
+    overflow: hidden;
+}
+
+.panel-heading {
+    padding: 22px;
+    border-bottom: 1px solid #e5eaf2;
+    font-weight: 750;
+}
+
+.table-wrap {
+    overflow-x: auto;
+}
+
+table {
+    border-collapse: collapse;
+    width: 100%;
+    min-width: 850px;
+}
+
+th {
+    text-align: left;
+    color: #77849a;
+    background: #f8faff;
+    font-size: 12px;
+    padding: 16px;
+}
+
+td {
+    border-top: 1px solid #eef1f6;
+    padding: 16px;
+    font-size: 12px;
+}
+
+.status {
+    display: inline-block;
+    padding: 7px 12px;
+    border-radius: 20px;
+    font-weight: 700;
+}
+
+.requested {
+    background: #fff4d9;
+    color: #996400;
+}
+
+.confirmed {
+    background: #e2f7eb;
+    color: #146b45;
+}
+
+.other {
+    background: #e9edf4;
+    color: #56647a;
+}
+
+.empty {
+    padding: 40px;
+    text-align: center;
+    color: #8591a3;
+}
+
+.warning {
+    padding: 16px;
+    background: #fff2dc;
+    border-radius: 10px;
+    margin-bottom: 22px;
+    color: #895b00;
+}
+
+footer {
+    text-align: center;
+    color: #8792a3;
+    font-size: 12px;
+    padding: 30px;
+}
+
+@media (max-width: 650px) {
+    h1 {
+        font-size: 24px;
+    }
+
+    main {
+        margin: 25px auto;
+        padding: 0 14px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="brand">Ôîé Estate AI</div>
+    <div class="subtitle">
+        Estate Agency Management
+    </div>
+</header>
+
+<main>
+
+    <h1>Viewing Requests</h1>
+
+    <p class="description">
+        Customer viewing enquiries awaiting
+        estate agency action.
+        Generated 08 Dec 2026, 11:33 UTC.
+    </p>
+
+    
+
+    <section class="stats">
+        <div class="stat">
+            <strong>1</strong>
+            <span>Total requests</span>
+        </div>
+
+        <div class="stat">
+            <strong>1</strong>
+            <span>Awaiting confirmation</span>
+        </div>
+
+        <div class="stat">
+            <strong>0</strong>
+            <span>Confirmed</span>
+        </div>
+
+        <div class="stat">
+            <strong>0</strong>
+            <span>Other statuses</span>
+        </div>
+    </section>
+
+    <div class="panel">
+
+        <div class="panel-heading">
+            Recent Viewing Requests
+        </div>
+
+        <div class="table-wrap">
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Request ID</th>
+                        <th>Property</th>
+                        <th>Customer</th>
+                        <th>Agency</th>
+                        <th>Status</th>
+                        <th>Requested at</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    
+            <tr>
+                <td>VR-cd9fb485d730473f</td>
+                <td>AG001</td>
+                <td>CUST-c12d63b3f7e84cea</td>
+                <td>AGENCY001</td>
+                <td>
+                    <span class="status requested">
+                        Requested
+                    </span>
+                </td>
+                <td>
+                    08 Dec 2026, 11:32 UTC
+                </td>
+            </tr>
+            
+                </tbody>
+            </table>
+
+        </div>
+    </div>
+
+</main>
+
+<footer>
+    Estate AI Development Dashboard ÔÇö
+    Fictional demo data only.
+    This is a locally generated report,
+    not a live agency booking calendar.
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,867 @@
+
+<div class="app-shell">
+
+  <!-- HEADER -->
+
+  <header class="topbar">
+
+    <div class="brand">
+      <div class="brand-icon">⌂</div>
+
+      <div>
+        <div class="brand-title">Anvaro AI</div>
+        <div class="brand-subtitle">
+          Your intelligent property assistant
+        </div>
+      </div>
+    </div>
+
+    @if (authenticated()) {
+
+      <div class="top-actions">
+
+        <!-- BOOKING NOTIFICATION BELL -->
+
+        <app-booking-notifications>
+        </app-booking-notifications>
+
+        <button
+          type="button"
+          class="header-viewings-button"
+          (click)="openMyViewings()">
+          My Viewings
+        </button>
+
+        <span class="account-label">
+          {{ customerId() }}
+        </span>
+
+        <button
+          type="button"
+          class="logout-button"
+          [disabled]="busy()"
+          (click)="logout()">
+          Log out
+        </button>
+
+      </div>
+
+    }
+
+  </header>
+
+  <!-- SESSION CHECK -->
+
+  @if (checkingSession()) {
+
+    <main class="loading-screen">
+      <div class="spinner"></div>
+      <p>Checking your session...</p>
+    </main>
+
+  } @else if (!authenticated()) {
+
+    <!-- CUSTOMER LOGIN -->
+
+    <main class="auth-container">
+
+      <section class="auth-hero">
+
+        <div class="eyebrow">
+          WELCOME TO ANVARO AI
+        </div>
+
+        <h1>
+          Find your next home,
+          <span>the smarter way.</span>
+        </h1>
+
+        <p>
+          Explore properties, compare locations,
+          ask questions and arrange viewings
+          with your AI estate agent.
+        </p>
+
+        <div class="hero-features">
+          <span>✓ Property discovery</span>
+          <span>✓ Local area insights</span>
+          <span>✓ Viewing assistance</span>
+        </div>
+
+      </section>
+
+      <section class="auth-card">
+
+        <div class="card-heading">
+
+          <h2>
+            {{
+              mode() === 'login'
+                ? 'Welcome back'
+                : 'Create your account'
+            }}
+          </h2>
+
+          <p>
+            {{
+              mode() === 'login'
+                ? 'Sign in to continue your property search.'
+                : 'Register to start exploring properties.'
+            }}
+          </p>
+
+        </div>
+
+        @if (error()) {
+          <div class="alert error-alert" role="alert">
+            {{ error() }}
+          </div>
+        }
+
+        @if (notice()) {
+          <div class="alert success-alert" role="status">
+            {{ notice() }}
+          </div>
+        }
+
+        <form
+          class="auth-form"
+          (ngSubmit)="submitAuth()">
+
+          <label for="email">Email address</label>
+
+          <input
+            id="email"
+            name="email"
+            type="email"
+            [(ngModel)]="email"
+            autocomplete="email"
+            placeholder="you@example.com"
+            required />
+
+          <label for="password">Password</label>
+
+          <input
+            id="password"
+            name="password"
+            type="password"
+            [(ngModel)]="password"
+            [attr.autocomplete]="
+              mode() === 'login'
+                ? 'current-password'
+                : 'new-password'
+            "
+            placeholder="Enter your password"
+            [attr.minlength]="
+              mode() === 'register' ? 12 : null
+            "
+            required />
+
+          @if (mode() === 'register') {
+            <p class="password-hint">
+              Use a password containing 12–128 characters.
+            </p>
+          }
+
+          <button
+            type="submit"
+            class="primary-button"
+            [disabled]="busy()">
+
+            {{
+              busy()
+                ? 'Please wait...'
+                : mode() === 'login'
+                  ? 'Sign in'
+                  : 'Create account'
+            }}
+
+          </button>
+
+        </form>
+
+        <div class="switch-mode">
+
+          <span>
+            {{
+              mode() === 'login'
+                ? "Don't have an account?"
+                : 'Already have an account?'
+            }}
+          </span>
+
+          <button
+            type="button"
+            class="text-button"
+            (click)="switchMode()">
+
+            {{
+              mode() === 'login'
+                ? 'Register'
+                : 'Sign in'
+            }}
+
+          </button>
+
+        </div>
+
+      </section>
+
+    </main>
+
+  } @else {
+
+    <!-- AUTHENTICATED CUSTOMER WORKSPACE -->
+
+    <main class="chat-layout">
+
+      <!-- SIDEBAR -->
+
+      <aside class="sidebar">
+
+        <div class="sidebar-content">
+
+          <div class="sidebar-heading">
+            YOUR WORKSPACE
+          </div>
+
+          <button
+            type="button"
+            class="new-chat-button"
+            (click)="newChat()">
+
+            <span>＋</span>
+            New conversation
+
+          </button>
+
+          <button
+            type="button"
+            class="my-viewings-nav"
+            [class.nav-active]="workspace() === 'viewings'"
+            (click)="openMyViewings()">
+
+            <span>◷</span>
+            My Viewings
+
+          </button>
+
+          <div class="sidebar-divider"></div>
+
+          <div class="sidebar-info">
+
+            <div class="sidebar-heading">
+              PROPERTY ASSISTANCE
+            </div>
+
+            <p>
+              Tell me where you'd like to live,
+              your budget and property preferences.
+            </p>
+
+            <div class="side-feature">
+              ⌂ &nbsp; Find properties
+            </div>
+
+            <div class="side-feature">
+              ◉ &nbsp; Explore neighbourhoods
+            </div>
+
+            <div class="side-feature">
+              ◷ &nbsp; Ask about viewings
+            </div>
+
+          </div>
+
+        </div>
+
+        <div class="sidebar-footer">
+          <span class="status-dot"></span>
+          <span>Connected to Anvaro AI</span>
+        </div>
+
+      </aside>
+
+      <!-- MAIN CUSTOMER PANEL -->
+
+      <section class="chat-main">
+
+        @if (workspace() === 'viewings') {
+
+          <!-- MY VIEWINGS -->
+
+          <div class="viewings-page">
+
+            <div class="viewings-heading">
+
+              <div>
+                <h2>My Viewings</h2>
+                <p>
+                  Track requests and appointments
+                  with your estate agency.
+                </p>
+              </div>
+
+              <div class="viewings-actions">
+
+                <button
+                  type="button"
+                  class="back-chat-button"
+                  (click)="openChat()">
+                  Back to chat
+                </button>
+
+                <button
+                  type="button"
+                  class="viewings-refresh-button"
+                  [disabled]="loadingViewings()"
+                  (click)="loadMyViewings()">
+
+                  {{
+                    loadingViewings()
+                      ? 'Refreshing...'
+                      : 'Refresh'
+                  }}
+
+                </button>
+
+              </div>
+
+            </div>
+
+            @if (loadingViewings()) {
+              <p class="viewings-message" role="status">
+                Loading your viewing requests...
+              </p>
+            }
+
+            @if (viewingsError()) {
+              <p
+                class="viewings-message viewings-error"
+                role="alert">
+                {{ viewingsError() }}
+              </p>
+            }
+
+            @if (
+              !loadingViewings() &&
+              !viewingsError() &&
+              myViewings().length === 0
+            ) {
+
+              <div class="viewings-empty">
+
+                <h3>No viewing requests yet</h3>
+
+                <p>
+                  Choose a property and select
+                  Request viewing to get started.
+                </p>
+
+                <button
+                  type="button"
+                  (click)="openChat()">
+                  Explore properties
+                </button>
+
+              </div>
+
+            }
+
+            @if (!viewingsError()) {
+
+              <div class="my-viewings-list">
+
+                @for (
+                  viewing of myViewings();
+                  track viewing.request_id
+                ) {
+
+                  <article class="my-viewing-card">
+
+                    <div class="viewing-card-top">
+
+                      <div>
+
+                        <div class="viewing-property">
+                          Property {{ viewing.property_id }}
+                        </div>
+
+                        <div class="viewing-reference">
+                          Reference: {{ viewing.request_id }}
+                        </div>
+
+                      </div>
+
+                      <span
+                        class="viewing-status"
+                        [class.confirmed]="
+                          viewing.display_status === 'confirmed' ||
+                          viewing.display_status === 'rescheduled'
+                        "
+                        [class.cancelled]="
+                          viewing.display_status === 'cancelled'
+                        ">
+
+                        {{ viewingStatusLabel(viewing) }}
+
+                      </span>
+
+                    </div>
+
+                    @if (
+                      viewing.display_status === 'confirmed' ||
+                      viewing.display_status === 'rescheduled'
+                    ) {
+
+                      <p class="viewing-appointment">
+                        Appointment:
+                        <strong>
+                          {{ viewingDateLabel(viewing) }}
+                        </strong>
+                      </p>
+
+                      <p class="viewing-detail">
+                        Please confirm any changes
+                        with the estate agency.
+                      </p>
+
+                    } @else if (
+                      viewing.display_status === 'cancelled'
+                    ) {
+
+                      <p class="viewing-detail">
+                        This appointment or request
+                        has been cancelled.
+                      </p>
+
+                      @if (viewing.cancellation_reason) {
+
+                        <p class="viewing-detail">
+                          Reason:
+                          {{ viewing.cancellation_reason }}
+                        </p>
+
+                      }
+
+                    } @else {
+
+                      <p class="viewing-detail">
+                        Your request is with the agency.
+                        An appointment has not yet been confirmed.
+                      </p>
+
+                    }
+
+                  </article>
+
+                }
+
+              </div>
+
+            }
+
+          </div>
+
+        } @else {
+
+          <!-- AI CHAT HEADER -->
+
+          <div class="chat-heading">
+
+            <div>
+              <h2>Property Assistant</h2>
+              <p>
+                Ask anything about your property search.
+              </p>
+            </div>
+
+            <div class="online-label">
+              <span class="status-dot"></span>
+              AI Assistant
+            </div>
+
+          </div>
+
+          <div class="messages-area">
+
+            <!-- INITIAL WELCOME -->
+
+            @if (messages().length === 1) {
+
+              <div class="welcome-section">
+
+                <div class="welcome-icon">⌂</div>
+
+                <h1>
+                  Where would you like to live?
+                </h1>
+
+                <p>
+                  I'm here to help you discover
+                  properties that match your
+                  lifestyle and budget.
+                </p>
+
+                <div class="suggestion-grid">
+
+                  <button
+                    type="button"
+                    (click)="sendSuggestion(
+                      'Show me two-bedroom flats in Canary Wharf under £2,500 per month.'
+                    )">
+
+                    <span>⌂</span>
+                    Find a property
+
+                    <small>
+                      Explore homes that match your budget
+                    </small>
+
+                  </button>
+
+                  <button
+                    type="button"
+                    (click)="sendSuggestion(
+                      'Tell me about transport, amenities and the local area in Greenwich.'
+                    )">
+
+                    <span>◉</span>
+                    Explore an area
+
+                    <small>
+                      Learn about local neighbourhoods
+                    </small>
+
+                  </button>
+
+                  <button
+                    type="button"
+                    (click)="sendSuggestion(
+                      'Can you help me arrange a viewing for a property?'
+                    )">
+
+                    <span>◷</span>
+                    Arrange a viewing
+
+                    <small>
+                      Get help with viewing options
+                    </small>
+
+                  </button>
+
+                </div>
+
+              </div>
+
+            }
+
+            <!-- PROPERTY LISTINGS -->
+
+            @if (loadingProperties()) {
+
+              <div class="property-loading">
+                Loading available properties...
+              </div>
+
+            }
+
+            @if (propertyError()) {
+
+              <div class="property-warning" role="status">
+
+                {{ propertyError() }}
+
+                <button
+                  type="button"
+                  (click)="loadProperties()">
+                  Retry
+                </button>
+
+              </div>
+
+            }
+
+            @if (properties().length > 0) {
+
+              <section class="property-section">
+
+                <div class="property-section-header">
+
+                  <div>
+                    <h3>Explore our properties</h3>
+                    <p>
+                      Browse listings or ask the AI
+                      assistant for recommendations.
+                    </p>
+                  </div>
+
+                  <span class="property-count">
+                    {{ properties().length }}
+                    properties
+                  </span>
+
+                </div>
+
+                <div class="property-grid">
+
+                  @for (
+                    property of properties();
+                    track property.property_id
+                  ) {
+
+                    <article class="property-card">
+
+                      <!-- PROPERTY IMAGE -->
+
+                      <div class="property-media">
+
+                        @if (
+                          propertyImage(property);
+                          as image
+                        ) {
+
+                          <img
+                            [src]="image"
+                            [alt]="propertyLocation(property)"
+                            class="property-image"
+                            loading="lazy" />
+
+                        } @else {
+
+                          <div class="property-placeholder">
+
+                            <span class="placeholder-icon">
+                              ⌂
+                            </span>
+
+                            <span>
+                              Property photo unavailable
+                            </span>
+
+                          </div>
+
+                        }
+
+                      </div>
+
+                      <!-- PROPERTY DETAILS -->
+
+                      <div class="property-details">
+
+                        <div class="property-location">
+                          {{ propertyLocation(property) }}
+                        </div>
+
+                        <h4>
+                          {{ propertyType(property) }}
+                        </h4>
+
+                        <div class="property-price">
+                          {{ propertyPrice(property) }}
+                        </div>
+
+                        <div class="property-meta">
+
+                          <span>
+                            {{ property.bedrooms ?? '—' }} beds
+                          </span>
+
+                          <span>
+                            {{ property.bathrooms ?? '—' }} baths
+                          </span>
+
+                          <span>
+                            ID: {{ property.property_id }}
+                          </span>
+
+                        </div>
+
+                        @if (propertyFeatures(property)) {
+
+                          <p class="property-features">
+                            {{ propertyFeatures(property) }}
+                          </p>
+
+                        }
+
+                        @if (property.available_from) {
+
+                          <p class="property-availability">
+                            Available from:
+                            {{ property.available_from }}
+                          </p>
+
+                        } @else if (property.availability) {
+
+                          <p class="property-availability">
+                            {{ property.availability }}
+                          </p>
+
+                        }
+
+                        @if (property.description) {
+
+                          <p class="property-description">
+                            {{ property.description }}
+                          </p>
+
+                        }
+
+                        <div class="property-actions">
+
+                          <button
+                            type="button"
+                            class="property-enquiry"
+                            [disabled]="sending()"
+                            (click)="enquireAboutProperty(property)">
+                            Ask AI
+                          </button>
+
+                          <button
+                            type="button"
+                            class="property-viewing"
+                            [disabled]="
+                              sending() ||
+                              requestingViewing()
+                            "
+                            (click)="requestViewing(property)">
+                            {{
+                              requestingViewing()
+                                ? 'Requesting...'
+                                : 'Request viewing'
+                            }}
+                          </button>
+
+                        </div>
+
+                      </div>
+
+                    </article>
+
+                  }
+
+                </div>
+
+              </section>
+
+            }
+
+            <!-- CHAT MESSAGES -->
+
+            <div class="conversation">
+
+              @for (
+                message of messages();
+                track $index
+              ) {
+
+                <div
+                  class="message-row"
+                  [class.user-row]="
+                    message.role === 'user'
+                  ">
+
+                  <div
+                    class="message-avatar"
+                    [class.user-avatar]="
+                      message.role === 'user'
+                    ">
+
+                    {{
+                      message.role === 'assistant'
+                        ? 'AI'
+                        : 'You'
+                    }}
+
+                  </div>
+
+                  <div
+                    class="message-bubble"
+                    [class.user-bubble]="
+                      message.role === 'user'
+                    ">
+
+                    {{ message.content }}
+
+                  </div>
+
+                </div>
+
+              }
+
+              @if (sending()) {
+
+                <div class="message-row">
+
+                  <div class="message-avatar">
+                    AI
+                  </div>
+
+                  <div class="message-bubble typing">
+                    Thinking...
+                  </div>
+
+                </div>
+
+              }
+
+            </div>
+
+          </div>
+
+          <!-- CHAT MESSAGE COMPOSER -->
+
+          <div class="composer-area">
+
+            @if (error()) {
+
+              <div class="chat-error" role="alert">
+                {{ error() }}
+              </div>
+
+            }
+
+            <form
+              class="chat-composer"
+              (ngSubmit)="sendMessage()">
+
+              <input
+                type="text"
+                name="message"
+                [(ngModel)]="messageInput"
+                placeholder="Ask about properties, locations or viewings..."
+                [disabled]="sending()"
+                autocomplete="off" />
+
+              <button
+                type="submit"
+                class="send-button"
+                [disabled]="
+                  sending() ||
+                  !messageInput.trim()
+                ">
+
+                {{ sending() ? '...' : '➤' }}
+
+              </button>
+
+            </form>
+
+            <div class="composer-note">
+              You are chatting with an AI assistant.
+              Confirm property details and availability
+              with the estate agency.
+            </div>
+
+          </div>
+
+        }
+
+      </section>
+
+    </main>
+
+  }
+
+</div>

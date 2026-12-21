@@ -1,0 +1,401 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anvaro AI | Viewing Management</title>
+
+<style>
+:root {
+  --navy: #081b3b;
+  --blue: #244e93;
+  --gold: #d6a02c;
+  --muted: #748196;
+  --border: #e1e7f0;
+  --background: #f5f7fb;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, Helvetica, sans-serif;
+  background: var(--background);
+  color: var(--navy);
+}
+
+header {
+  background: white;
+  border-bottom: 1px solid var(--border);
+  padding: 20px 5%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 15px;
+}
+
+.brand {
+  font-size: 25px;
+  font-weight: 800;
+}
+
+.brand span {
+  color: var(--gold);
+}
+
+nav {
+  display: flex;
+  gap: 10px;
+}
+
+nav a {
+  color: var(--blue);
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 700;
+  border: 1px solid var(--border);
+  padding: 11px 15px;
+  border-radius: 9px;
+}
+
+main {
+  max-width: 1250px;
+  margin: auto;
+  padding: 30px 20px;
+}
+
+h1 {
+  font-size: 29px;
+  margin-bottom: 8px;
+}
+
+.muted {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.panel {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 15px;
+  padding: 24px;
+  margin-top: 20px;
+}
+
+.heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+button {
+  padding: 11px 15px;
+  border-radius: 9px;
+  background: var(--blue);
+  color: white;
+  border: none;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 18px;
+}
+
+th {
+  background: #f6f8fc;
+  color: var(--muted);
+  text-align: left;
+  font-size: 12px;
+  padding: 14px;
+}
+
+td {
+  border-top: 1px solid var(--border);
+  font-size: 13px;
+  padding: 14px;
+}
+
+.wrap {
+  overflow-x: auto;
+}
+
+.badge {
+  background: #eef3fc;
+  color: var(--blue);
+  border-radius: 15px;
+  padding: 6px 10px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.notice {
+  margin-top: 16px;
+  font-size: 13px;
+  color: #167348;
+}
+
+.error {
+  color: #b42318;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="brand">ANVARO <span>AI</span></div>
+
+  <nav>
+    <a href="/agency-staff-dashboard.html">
+      Dashboard
+    </a>
+    <a href="/agency-staff-login.html">
+      Staff Account
+    </a>
+  </nav>
+</header>
+
+<main>
+  <h1>Viewing Management</h1>
+
+  <p class="muted" id="agency">
+    Loading authenticated agency...
+  </p>
+
+  <section class="panel">
+    <div class="heading">
+      <div>
+        <h2>Customer Viewing Requests</h2>
+        <p class="muted" id="count"></p>
+      </div>
+
+      <button id="refresh" type="button">
+        Refresh
+      </button>
+    </div>
+
+    <div class="wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Request Reference</th>
+            <th>Property</th>
+            <th>Customer Reference</th>
+            <th>Current Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+
+    <p class="notice" id="message" role="status"></p>
+  </section>
+</main>
+
+<script>
+(() => {
+  "use strict";
+
+  const $ = id => document.getElementById(id);
+
+  let loading = false;
+  let currentAgency = "";
+
+  async function api(path, options = {}) {
+    const response = await fetch(
+      "/v1/agency/staff/viewings" + path,
+      {
+        credentials: "same-origin",
+        cache: "no-store",
+        ...options
+      }
+    );
+
+    const data = await response.json().catch(() => ({}));
+
+    if (!response.ok) {
+      const error = new Error(
+        typeof data.detail === "string"
+          ? data.detail
+          : "Request failed (" + response.status + ")"
+      );
+
+      error.status = response.status;
+      throw error;
+    }
+
+    return data;
+  }
+
+  function message(text, isError = false) {
+    $("message").textContent = text;
+    $("message").className =
+      isError ? "notice error" : "notice";
+  }
+
+  function cell(row, value) {
+    const td = document.createElement("td");
+    td.textContent = value == null ? "—" : String(value);
+    row.appendChild(td);
+    return td;
+  }
+
+  async function markContacted(requestId, button) {
+    if (!confirm(
+      "Mark viewing request " + requestId + " as contacted?"
+    )) {
+      return;
+    }
+
+    button.disabled = true;
+
+    try {
+      await api(
+        "/" + encodeURIComponent(requestId) + "/contact",
+        {
+          method: "PATCH",
+          headers: {
+            "X-Anvaro-Client": "agency-portal"
+          }
+        }
+      );
+
+      await loadRequests();
+      message("Viewing request updated successfully.");
+
+    } catch (error) {
+      message(error.message, true);
+      button.disabled = false;
+    }
+  }
+
+  function renderRequests(records) {
+    const tbody = $("rows");
+    tbody.replaceChildren();
+
+    if (!records.length) {
+      const tr = document.createElement("tr");
+      const td = cell(
+        tr,
+        "No viewing requests have been received."
+      );
+      td.colSpan = 5;
+      tbody.appendChild(tr);
+      return;
+    }
+
+    for (const record of records) {
+      const tr = document.createElement("tr");
+
+      cell(tr, record.request_id);
+      cell(tr, record.property_id);
+      cell(tr, record.customer_id);
+
+      const statusCell = cell(tr, "");
+      const badge = document.createElement("span");
+      badge.className = "badge";
+      badge.textContent = record.status;
+      statusCell.appendChild(badge);
+
+      const actionCell = cell(tr, "");
+
+      if (record.status === "requested") {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.textContent = "Mark Contacted";
+
+        button.addEventListener("click", () => {
+          markContacted(record.request_id, button);
+        });
+
+        actionCell.appendChild(button);
+
+      } else {
+        actionCell.textContent = "No action available";
+      }
+
+      tbody.appendChild(tr);
+    }
+  }
+
+  async function loadRequests() {
+    if (loading) return;
+
+    loading = true;
+    $("refresh").disabled = true;
+
+    try {
+      const data = await api("");
+
+      if (
+        currentAgency &&
+        currentAgency !== data.agency_id
+      ) {
+        throw new Error("Agency identity changed.");
+      }
+
+      currentAgency = data.agency_id;
+
+      $("agency").textContent =
+        "Agency: " + currentAgency;
+
+      $("count").textContent =
+        data.total + " viewing request(s)";
+
+      renderRequests(data.requests);
+      message("Viewing requests loaded successfully.");
+
+    } catch (error) {
+      $("rows").replaceChildren();
+      $("count").textContent = "";
+
+      if (error.status === 401) {
+        $("agency").textContent =
+          "Staff sign-in required.";
+
+        message(
+          "Your session has expired. Please sign in again.",
+          true
+        );
+
+        const link = document.createElement("a");
+        link.href = "/agency-staff-login.html";
+        link.textContent = "Sign in";
+
+        $("message").appendChild(
+          document.createTextNode(" ")
+        );
+        $("message").appendChild(link);
+      } else {
+        message(error.message, true);
+      }
+
+    } finally {
+      loading = false;
+      $("refresh").disabled = false;
+    }
+  }
+
+  $("refresh").addEventListener("click", loadRequests);
+
+  loadRequests();
+})();
+</script>
+
+</body>
+</html>

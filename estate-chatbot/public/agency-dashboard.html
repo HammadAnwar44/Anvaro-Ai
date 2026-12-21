@@ -1,0 +1,547 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Estate AI | Agency Dashboard</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#f5f7fb;color:#17233b}
+header{background:white;border-bottom:1px solid #e2e8f1;padding:22px 5%;display:flex;justify-content:space-between;align-items:center}
+.brand{font-size:24px;font-weight:800;color:#234d9b}
+.subtitle{font-size:12px;color:#8290a5;margin-top:5px}
+a{color:#234d9b}
+main{max-width:1300px;margin:auto;padding:32px 20px}
+h1{font-size:30px;margin:0 0 10px}
+h2{font-size:20px;margin:0}
+.description{font-size:14px;color:#738198;margin-bottom:25px}
+.panel,.stat{background:white;border:1px solid #e0e7f0;border-radius:15px}
+.panel{padding:24px;margin-bottom:24px}
+.auth-row,.toolbar,.actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.auth-row .field{flex:1;min-width:230px}
+label{display:block;font-size:13px;font-weight:700;margin-bottom:9px}
+input,select,textarea{font:inherit;color:#17233b;border:1px solid #d6e0ed;border-radius:9px;padding:12px;background:white}
+input{width:100%}
+textarea{width:100%;min-height:110px;resize:vertical}
+button{border:1px solid #234d9b;background:#234d9b;color:white;padding:11px 16px;border-radius:9px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+button.secondary{background:white;color:#234d9b}
+button:disabled{opacity:.55;cursor:not-allowed}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:22px 0}
+.stat{padding:24px}
+.stat strong{font-size:32px;display:block;color:#234d9b;margin-bottom:9px}
+.stat span,.small{font-size:12px;color:#7c899e;line-height:1.6}
+.toolbar{justify-content:space-between;margin-bottom:20px}
+.table-wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:1000px}
+th{background:#f6f8fc;color:#738198;font-size:12px;text-align:left;padding:15px}
+td{border-top:1px solid #edf1f6;padding:14px;font-size:12px;vertical-align:middle}
+td select{min-width:130px}
+.status{display:inline-block;border-radius:20px;padding:7px 11px;font-weight:bold;background:#edf1f6}
+.requested{background:#fff2d6;color:#956000}
+.contacted{background:#e5eeff;color:#234d9b}
+.cancelled{background:#fde7ea;color:#ad3543}
+.confirmed{background:#e3f6ec;color:#186c47}
+.message{font-size:13px;min-height:22px;margin-top:16px}
+.error{color:#b02e3d}
+.success{color:#16764d}
+.muted{color:#8792a4}
+[hidden]{display:none!important}
+.note-panel{margin-top:20px;padding:22px;border:1px solid #dce5f0;border-radius:12px;background:#fafcff}
+.note-panel h3{margin:0 0 12px;font-size:17px}
+.note-entry{background:white;border:1px solid #e2e8f1;border-radius:9px;padding:13px;margin-top:9px}
+.note-entry p{margin:6px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}
+.note-entry small{color:#7a879a}
+.note-list{margin-top:17px;max-height:300px;overflow:auto}
+footer{text-align:center;font-size:11px;color:#8b96a7;padding:25px}
+@media(max-width:800px){
+.stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+main{padding:24px 12px}
+header{padding:16px}
+}
+</style>
+</head>
+
+<body>
+<header>
+  <div>
+    <div class="brand">Estate AI</div>
+    <div class="subtitle">Agency Management Portal</div>
+  </div>
+  <a href="/">Customer website</a>
+</header>
+
+<main>
+  <h1>Viewing Requests &amp; Follow-ups</h1>
+  <p class="description">
+    Manage customer enquiries and record agency follow-up activity.
+  </p>
+
+  <section class="panel">
+    <div class="auth-row">
+      <div class="field">
+        <label for="agencyKey">Agency API key (local demo only)</label>
+        <input id="agencyKey" type="password"
+               placeholder="Enter agency API key"
+               autocomplete="off">
+      </div>
+      <button id="connectButton">Connect</button>
+      <button id="disconnectButton" class="secondary" disabled>
+        Disconnect
+      </button>
+    </div>
+    <div id="message" class="message muted" role="status">
+      Enter your development agency API key.
+    </div>
+    <p class="small">
+      Demo only. Credentials remain in this tab's memory,
+      not localStorage. Do not use real customer information.
+    </p>
+  </section>
+
+  <div id="dashboard" hidden>
+
+    <div class="stats">
+      <div class="stat">
+        <strong id="total">0</strong>
+        <span>Total viewing requests</span>
+      </div>
+      <div class="stat">
+        <strong id="requested">0</strong>
+        <span>Awaiting contact</span>
+      </div>
+      <div class="stat">
+        <strong id="contacted">0</strong>
+        <span>Contacted</span>
+      </div>
+      <div class="stat">
+        <strong id="closed">0</strong>
+        <span>Confirmed / Cancelled</span>
+      </div>
+    </div>
+
+    <section class="panel">
+      <div class="toolbar">
+        <div>
+          <h2>Agency Viewing Requests</h2>
+          <p class="small" id="agencyLabel"></p>
+        </div>
+        <div class="actions">
+          <select id="filterStatus" aria-label="Filter requests">
+            <option value="all">All statuses</option>
+            <option value="requested">Requested</option>
+            <option value="contacted">Contacted</option>
+            <option value="confirmed">Confirmed</option>
+            <option value="cancelled">Cancelled</option>
+          </select>
+          <button class="secondary" id="refreshButton">
+            Refresh
+          </button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Request</th>
+              <th>Property</th>
+              <th>Customer</th>
+              <th>Received</th>
+              <th>Status</th>
+              <th>Update status</th>
+              <th>Follow-up</th>
+            </tr>
+          </thead>
+          <tbody id="requestsBody"></tbody>
+        </table>
+      </div>
+      <p id="lastUpdated" class="small"></p>
+    </section>
+
+    <section id="followupPanel" class="panel" hidden>
+      <div class="toolbar">
+        <div>
+          <h2>Follow-up Notes</h2>
+          <p class="small" id="selectedRequest"></p>
+        </div>
+        <button class="secondary" id="closeNotes">
+          Close
+        </button>
+      </div>
+
+      <label for="newNote">Record an agency follow-up</label>
+      <textarea id="newNote" maxlength="1000"
+        placeholder="Example: Called customer. Waiting for preferred viewing date."></textarea>
+
+      <div class="actions" style="margin-top:12px">
+        <button id="saveNote">Save follow-up</button>
+        <span class="small">Maximum 1,000 characters</span>
+      </div>
+      <div id="noteMessage" class="message" role="status"></div>
+
+      <div class="note-list" id="noteList"></div>
+    </section>
+
+  </div>
+</main>
+
+<footer>
+  Estate AI — Local development dashboard.
+  Follow-up notes are fictional demonstration data.
+</footer>
+
+<script>
+(() => {
+  "use strict";
+
+  const API = "/v1/agency/viewing-requests";
+
+  let agencyKey = "";
+  let requests = [];
+  let selectedRequestId = "";
+  let refreshTimer = null;
+  let loading = false;
+
+  const $ = id => document.getElementById(id);
+
+  function message(text, type = "muted", id = "message") {
+    const element = $(id);
+    element.textContent = text;
+    element.className = "message " + type;
+  }
+
+  async function api(path = "", method = "GET", data) {
+    const response = await fetch(API + path, {
+      method,
+      cache: "no-store",
+      headers: {
+        "Authorization": "Bearer " + agencyKey,
+        "Accept": "application/json",
+        ...(data === undefined ? {} : {
+          "Content-Type": "application/json"
+        })
+      },
+      ...(data === undefined ? {} : {
+        body: JSON.stringify(data)
+      })
+    });
+
+    const result = await response.json().catch(() => ({}));
+
+    if (!response.ok) {
+      throw new Error(
+        typeof result.detail === "string"
+          ? result.detail
+          : "Request failed (" + response.status + ")"
+      );
+    }
+
+    return result;
+  }
+
+  function makeCell(row, content) {
+    const td = document.createElement("td");
+    td.textContent = String(content ?? "—");
+    row.appendChild(td);
+    return td;
+  }
+
+  function dateText(timestamp) {
+    const n = Number(timestamp);
+    if (!Number.isFinite(n)) return "Unknown";
+    return new Date(n * 1000).toLocaleString("en-GB");
+  }
+
+  function updateCounts(result) {
+    const counts = result.summary || {};
+    $("total").textContent = result.total ?? requests.length;
+    $("requested").textContent = counts.requested || 0;
+    $("contacted").textContent = counts.contacted || 0;
+    $("closed").textContent =
+      Number(counts.confirmed || 0) +
+      Number(counts.cancelled || 0);
+
+    $("agencyLabel").textContent =
+      "Agency: " + (result.agency_id || "Unknown");
+  }
+
+  function renderRequests() {
+    const body = $("requestsBody");
+    body.replaceChildren();
+
+    const filter = $("filterStatus").value;
+    const filtered = requests.filter(item =>
+      filter === "all" || item.status === filter
+    );
+
+    if (!filtered.length) {
+      const tr = document.createElement("tr");
+      makeCell(tr, "No matching requests.").colSpan = 7;
+      body.appendChild(tr);
+      return;
+    }
+
+    for (const item of filtered) {
+      const row = document.createElement("tr");
+      makeCell(row, item.request_id);
+      makeCell(row, item.property_id);
+      makeCell(row, item.customer_id);
+      makeCell(row, dateText(item.created_at));
+
+      const statusCell = makeCell(row, "");
+      const badge = document.createElement("span");
+      const known = [
+        "requested", "contacted",
+        "confirmed", "cancelled"
+      ];
+      badge.className = "status " +
+        (known.includes(item.status) ? item.status : "");
+      badge.textContent = item.status || "Unknown";
+      statusCell.replaceChildren(badge);
+
+      const actionCell = makeCell(row, "");
+
+      if (["cancelled", "confirmed"].includes(item.status)) {
+        actionCell.textContent = "No action";
+      } else {
+        const select = document.createElement("select");
+
+        const stages = item.status === "requested"
+          ? ["requested", "contacted", "cancelled"]
+          : ["contacted", "cancelled"];
+
+        for (const stage of stages) {
+          const option = document.createElement("option");
+          option.value = stage;
+          option.textContent =
+            stage[0].toUpperCase() + stage.slice(1);
+          option.selected = item.status === stage;
+          select.appendChild(option);
+        }
+
+        const button = document.createElement("button");
+        button.textContent = "Save";
+        button.style.marginLeft = "7px";
+
+        button.onclick = async () => {
+          if (select.value === item.status) return;
+          button.disabled = true;
+
+          try {
+            await api(
+              "/" + encodeURIComponent(item.request_id),
+              "PATCH",
+              {status: select.value}
+            );
+
+            message("Status updated.", "success");
+            await loadRequests();
+          } catch (error) {
+            message(error.message, "error");
+          } finally {
+            button.disabled = false;
+          }
+        };
+
+        actionCell.replaceChildren(select, button);
+      }
+
+      const notesCell = makeCell(row, "");
+      const notesButton = document.createElement("button");
+      notesButton.className = "secondary";
+      notesButton.textContent = "View notes";
+      notesButton.onclick = () => openNotes(item);
+      notesCell.replaceChildren(notesButton);
+
+      body.appendChild(row);
+    }
+  }
+
+  async function loadRequests() {
+    if (!agencyKey || loading) return;
+    loading = true;
+
+    try {
+      const result = await api();
+
+      requests = Array.isArray(result.requests)
+        ? result.requests
+        : [];
+
+      updateCounts(result);
+      renderRequests();
+
+      $("dashboard").hidden = false;
+      $("disconnectButton").disabled = false;
+      $("lastUpdated").textContent =
+        "Last updated: " + new Date().toLocaleString("en-GB");
+    } catch (error) {
+      message(error.message, "error");
+    } finally {
+      loading = false;
+    }
+  }
+
+  async function openNotes(item) {
+    selectedRequestId = item.request_id;
+
+    $("selectedRequest").textContent =
+      "Property: " + item.property_id +
+      " | Request: " + item.request_id;
+
+    $("newNote").value = "";
+    $("followupPanel").hidden = false;
+    $("noteList").replaceChildren();
+
+    message("", "muted", "noteMessage");
+    await loadNotes();
+
+    $("followupPanel").scrollIntoView({
+      behavior: "smooth",
+      block: "start"
+    });
+  }
+
+  async function loadNotes() {
+    if (!selectedRequestId) return;
+
+    const current = selectedRequestId;
+
+    try {
+      const result = await api(
+        "/" + encodeURIComponent(current) + "/followups"
+      );
+
+      if (selectedRequestId !== current) return;
+
+      const list = $("noteList");
+      list.replaceChildren();
+
+      const notes = result.followups || [];
+
+      if (!notes.length) {
+        const empty = document.createElement("p");
+        empty.className = "small";
+        empty.textContent = "No follow-up notes yet.";
+        list.appendChild(empty);
+        return;
+      }
+
+      for (const note of notes) {
+        const entry = document.createElement("div");
+        entry.className = "note-entry";
+
+        const timestamp = document.createElement("small");
+        timestamp.textContent =
+          "Recorded: " + (note.created_at || "Unknown");
+
+        const content = document.createElement("p");
+        content.textContent = note.note;
+
+        entry.append(timestamp, content);
+        list.appendChild(entry);
+      }
+    } catch (error) {
+      message(error.message, "error", "noteMessage");
+    }
+  }
+
+  async function saveNote() {
+    if (!selectedRequestId) return;
+
+    const note = $("newNote").value.trim();
+
+    if (!note || note.length > 1000) {
+      message(
+        "Enter a note between 1 and 1,000 characters.",
+        "error",
+        "noteMessage"
+      );
+      return;
+    }
+
+    const button = $("saveNote");
+    button.disabled = true;
+
+    try {
+      await api(
+        "/" + encodeURIComponent(selectedRequestId) +
+          "/followups",
+        "POST",
+        {note}
+      );
+
+      $("newNote").value = "";
+      message(
+        "Follow-up saved successfully.",
+        "success",
+        "noteMessage"
+      );
+
+      await loadNotes();
+    } catch (error) {
+      message(error.message, "error", "noteMessage");
+    } finally {
+      button.disabled = false;
+    }
+  }
+
+  function disconnect() {
+    agencyKey = "";
+    requests = [];
+    selectedRequestId = "";
+
+    if (refreshTimer !== null) {
+      clearInterval(refreshTimer);
+      refreshTimer = null;
+    }
+
+    $("agencyKey").value = "";
+    $("dashboard").hidden = true;
+    $("followupPanel").hidden = true;
+    $("disconnectButton").disabled = true;
+    message("Disconnected.");
+  }
+
+  $("connectButton").onclick = async () => {
+    const key = $("agencyKey").value.trim();
+
+    if (!key) {
+      message("Enter your agency API key.", "error");
+      return;
+    }
+
+    disconnect();
+    agencyKey = key;
+    $("agencyKey").value = "";
+
+    try {
+      await api();
+      message("Agency connected successfully.", "success");
+      await loadRequests();
+
+      refreshTimer = setInterval(loadRequests, 30000);
+    } catch (error) {
+      disconnect();
+      message(error.message, "error");
+    }
+  };
+
+  $("disconnectButton").onclick = disconnect;
+  $("refreshButton").onclick = loadRequests;
+  $("filterStatus").onchange = renderRequests;
+  $("saveNote").onclick = saveNote;
+
+  $("closeNotes").onclick = () => {
+    selectedRequestId = "";
+    $("followupPanel").hidden = true;
+  };
+
+  window.addEventListener("beforeunload", () => {
+    if (refreshTimer !== null) clearInterval(refreshTimer);
+  });
+})();
+</script>
+</body>
+</html>

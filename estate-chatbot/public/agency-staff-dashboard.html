@@ -1,0 +1,512 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>Anvaro AI | Staff Dashboard</title>
+
+<style>
+:root {
+  --navy: #081b3b;
+  --blue: #214e93;
+  --gold: #d6a02c;
+  --muted: #718096;
+  --line: #e1e7f0;
+  --bg: #f5f7fb;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: Arial, Helvetica, sans-serif;
+  background: var(--bg);
+  color: var(--navy);
+}
+
+header {
+  background: white;
+  border-bottom: 1px solid var(--line);
+  padding: 21px 5%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 15px;
+}
+
+.brand {
+  font-size: 25px;
+  font-weight: 800;
+  letter-spacing: .5px;
+}
+
+.brand span { color: var(--gold); }
+
+header p {
+  margin: 5px 0 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+main {
+  max-width: 1350px;
+  padding: 32px 20px;
+  margin: auto;
+}
+
+h1 {
+  font-size: 29px;
+  margin: 0 0 8px;
+}
+
+h2 {
+  font-size: 19px;
+  margin: 0 0 19px;
+}
+
+.muted {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+button, .button-link {
+  border: 1px solid var(--blue);
+  background: var(--blue);
+  color: white;
+  border-radius: 9px;
+  padding: 11px 16px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-block;
+}
+
+button.secondary, .button-link.secondary {
+  background: white;
+  color: var(--blue);
+}
+
+button:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+}
+
+.header-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.panel, .stat {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+}
+
+.panel {
+  padding: 25px;
+  margin-bottom: 22px;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 15px;
+  margin: 23px 0;
+}
+
+.stat { padding: 22px; }
+
+.stat strong {
+  display: block;
+  color: var(--blue);
+  font-size: 30px;
+  margin-bottom: 9px;
+}
+
+.stat span {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+.table-wrap { overflow-x: auto; }
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 430px;
+}
+
+th {
+  text-align: left;
+  padding: 13px;
+  color: var(--muted);
+  background: #f6f8fc;
+  font-size: 12px;
+}
+
+td {
+  padding: 13px;
+  border-top: 1px solid var(--line);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.status {
+  display: inline-block;
+  background: #eef3fb;
+  color: var(--blue);
+  border-radius: 14px;
+  padding: 6px 9px;
+  font-weight: 700;
+}
+
+.notice {
+  font-size: 14px;
+  padding: 14px 17px;
+  margin-bottom: 18px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: white;
+}
+
+.error { color: #b42318; }
+
+[hidden] { display: none !important; }
+
+@media(max-width: 1050px) {
+  .stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .grid { grid-template-columns: 1fr; }
+}
+
+@media(max-width: 550px) {
+  .stats { grid-template-columns: 1fr; }
+  main { padding: 20px 12px; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div>
+    <div class="brand">ANVARO <span>AI</span></div>
+    <p>Secure Agency Staff Portal</p>
+  </div>
+
+  <div class="header-actions">
+    <button id="refresh" class="secondary" type="button">
+      Refresh
+    </button>
+    <button id="logout" type="button">
+      Sign Out
+    </button>
+  </div>
+</header>
+
+<main>
+  <h1>Agency Dashboard</h1>
+  <p class="muted" id="staffDetails">
+    Verifying your staff session...
+  </p>
+
+  <div id="notice" class="notice" role="status">
+    Loading agency information...
+  </div>
+
+  <section id="dashboard" hidden>
+
+    <div class="stats">
+      <div class="stat">
+        <strong id="viewings">0</strong>
+        <span>Viewing Requests</span>
+      </div>
+
+      <div class="stat">
+        <strong id="awaiting">0</strong>
+        <span>Awaiting Contact</span>
+      </div>
+
+      <div class="stat">
+        <strong id="leads">0</strong>
+        <span>CRM Leads</span>
+      </div>
+
+      <div class="stat">
+        <strong id="newLeads">0</strong>
+        <span>New Leads</span>
+      </div>
+
+      <div class="stat">
+        <strong id="linked">0</strong>
+        <span>Linked Enquiries</span>
+      </div>
+    </div>
+
+    <div class="grid">
+
+      <section class="panel">
+        <h2>Viewing Requests</h2>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Property</th>
+                <th>Request</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="viewingRows"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>CRM Pipeline</h2>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Property</th>
+                <th>Lead</th>
+                <th>Stage</th>
+              </tr>
+            </thead>
+            <tbody id="leadRows"></tbody>
+          </table>
+        </div>
+      </section>
+
+    </div>
+
+    <section class="panel">
+      <h2>Linked Viewing Requests and CRM Leads</h2>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Property</th>
+              <th>Viewing Request</th>
+              <th>CRM Lead</th>
+              <th>Viewing Status</th>
+            </tr>
+          </thead>
+          <tbody id="linkedRows"></tbody>
+        </table>
+      </div>
+
+      <p class="muted">
+        Associations are displayed as saved.
+        Matching properties alone does not verify
+        that two records belong to the same customer.
+      </p>
+    </section>
+
+    <p id="updatedAt" class="muted"></p>
+
+  </section>
+
+</main>
+
+<script>
+(() => {
+  "use strict";
+
+  const $ = id => document.getElementById(id);
+
+  const API = "/v1/agency/staff";
+
+  let loading = false;
+
+  function showNotice(message, error = false) {
+    $("notice").textContent = message;
+    $("notice").className = error
+      ? "notice error"
+      : "notice";
+  }
+
+  async function api(path, options = {}) {
+    const response = await fetch(API + path, {
+      credentials: "same-origin",
+      cache: "no-store",
+      ...options
+    });
+
+    const result = await response.json().catch(() => ({}));
+
+    if (!response.ok) {
+      const error = new Error(
+        typeof result.detail === "string"
+          ? result.detail
+          : "Request failed (" + response.status + ")"
+      );
+
+      error.status = response.status;
+      throw error;
+    }
+
+    return result;
+  }
+
+  function renderTable(bodyId, records, fields, emptyMessage) {
+    const body = $(bodyId);
+    body.replaceChildren();
+
+    if (!Array.isArray(records) || records.length === 0) {
+      const tr = document.createElement("tr");
+      const td = document.createElement("td");
+      td.colSpan = fields.length;
+      td.textContent = emptyMessage;
+      tr.appendChild(td);
+      body.appendChild(tr);
+      return;
+    }
+
+    for (const record of records) {
+      const tr = document.createElement("tr");
+
+      for (const field of fields) {
+        const td = document.createElement("td");
+        td.textContent = String(record[field] ?? "—");
+        tr.appendChild(td);
+      }
+
+      body.appendChild(tr);
+    }
+  }
+
+  async function loadDashboard() {
+    if (loading) return;
+
+    loading = true;
+    $("refresh").disabled = true;
+
+    try {
+      const data = await api("/overview");
+
+      $("staffDetails").textContent =
+        "Agency: " + data.staff.agency_id +
+        " | " + data.staff.email +
+        " | Role: " + data.staff.role;
+
+      $("viewings").textContent =
+        data.summary.viewing_requests;
+
+      $("awaiting").textContent =
+        data.summary.awaiting_contact;
+
+      $("leads").textContent =
+        data.summary.crm_leads;
+
+      $("newLeads").textContent =
+        data.summary.new_leads;
+
+      $("linked").textContent =
+        data.summary.linked_enquiries;
+
+      renderTable(
+        "viewingRows",
+        data.viewing_requests,
+        ["property_id", "request_id", "status"],
+        "No viewing requests found."
+      );
+
+      renderTable(
+        "leadRows",
+        data.crm_leads,
+        ["property_id", "lead_id", "status"],
+        "No CRM leads found."
+      );
+
+      renderTable(
+        "linkedRows",
+        data.linked_enquiries,
+        [
+          "property_id",
+          "request_id",
+          "lead_id",
+          "viewing_status"
+        ],
+        "No linked enquiries found."
+      );
+
+      $("dashboard").hidden = false;
+
+      $("updatedAt").textContent =
+        "Last updated: " +
+        new Date().toLocaleString("en-GB");
+
+      showNotice("Agency data loaded successfully.");
+
+    } catch (error) {
+      $("dashboard").hidden = true;
+
+      if (error.status === 401) {
+        showNotice(
+          "Your staff session has expired. Please sign in.",
+          true
+        );
+
+        const link = document.createElement("a");
+        link.href = "/agency-staff-login.html";
+        link.textContent = "Return to staff login";
+
+        $("notice").appendChild(document.createTextNode(" "));
+        $("notice").appendChild(link);
+
+      } else {
+        showNotice(error.message, true);
+      }
+
+    } finally {
+      loading = false;
+      $("refresh").disabled = false;
+    }
+  }
+
+  $("refresh").addEventListener("click", loadDashboard);
+
+  $("logout").addEventListener("click", async () => {
+    $("logout").disabled = true;
+
+    try {
+      await api("/logout", {
+        method: "POST",
+        headers: {
+          "X-Anvaro-Client": "agency-portal"
+        }
+      });
+
+      window.location.replace(
+        "/agency-staff-login.html"
+      );
+
+    } catch (error) {
+      showNotice(error.message, true);
+      $("logout").disabled = false;
+    }
+  });
+
+  loadDashboard();
+})();
+</script>
+
+</body>
+</html>

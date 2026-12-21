@@ -1,0 +1,13 @@
+
+{
+  "/v1/browser": {
+    "target": "http://host.docker.internal:8000",
+    "secure": false,
+    "changeOrigin": true
+  },
+  "/v1/agency": {
+    "target": "http://host.docker.internal:8000",
+    "secure": false,
+    "changeOrigin": true
+  }
+}

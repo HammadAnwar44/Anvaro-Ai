@@ -1,0 +1,584 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anvaro AI | Viewing Bookings</title>
+
+<style>
+:root {
+  --navy:#081b3b;
+  --blue:#244e93;
+  --gold:#d6a02c;
+  --line:#e1e7f0;
+  --muted:#718096;
+  --bg:#f5f7fb;
+}
+* { box-sizing:border-box; }
+body {
+  margin:0;
+  font-family:Arial,Helvetica,sans-serif;
+  background:var(--bg);
+  color:var(--navy);
+}
+header {
+  background:white;
+  padding:20px 5%;
+  border-bottom:1px solid var(--line);
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:15px;
+  flex-wrap:wrap;
+}
+.brand { font-size:25px;font-weight:800; }
+.brand span { color:var(--gold); }
+nav { display:flex;flex-wrap:wrap;gap:10px; }
+nav a {
+  padding:10px 12px;
+  text-decoration:none;
+  color:var(--blue);
+  border:1px solid var(--line);
+  border-radius:9px;
+  font-size:13px;
+}
+main {
+  max-width:1250px;
+  margin:auto;
+  padding:30px 20px;
+}
+h1 { margin:0 0 10px;font-size:29px; }
+h2 { margin:0 0 18px;font-size:19px; }
+.muted { color:var(--muted);font-size:13px;line-height:1.6; }
+.panel {
+  background:white;
+  border:1px solid var(--line);
+  padding:24px;
+  border-radius:15px;
+  margin-top:20px;
+}
+.grid {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:20px;
+}
+label {
+  display:block;
+  font-size:13px;
+  font-weight:700;
+  margin:15px 0 7px;
+}
+input,select,textarea {
+  font:inherit;
+  width:100%;
+  padding:12px;
+  border:1px solid #cbd5e1;
+  border-radius:9px;
+}
+textarea { resize:vertical;min-height:85px; }
+button {
+  margin-top:13px;
+  border:1px solid var(--blue);
+  background:var(--blue);
+  color:white;
+  padding:11px 16px;
+  border-radius:9px;
+  font-weight:700;
+  cursor:pointer;
+}
+button.secondary { background:white;color:var(--blue); }
+button.danger { background:#a82a38;border-color:#a82a38; }
+button:disabled { opacity:.5;cursor:not-allowed; }
+.actions { display:flex;flex-wrap:wrap;gap:10px; }
+.notice {
+  margin:20px 0;
+  background:white;
+  border:1px solid var(--line);
+  padding:14px;
+  border-radius:9px;
+  font-size:13px;
+}
+.error { color:#b42318; }
+.success { color:#167348; }
+.wrap { overflow-x:auto; }
+table { width:100%;border-collapse:collapse;min-width:650px; }
+th {
+  padding:13px;
+  text-align:left;
+  background:#f6f8fc;
+  font-size:12px;
+  color:var(--muted);
+}
+td {
+  padding:13px;
+  border-top:1px solid var(--line);
+  font-size:12px;
+}
+.badge {
+  padding:6px 9px;
+  background:#eef3fb;
+  border-radius:14px;
+  font-weight:bold;
+  color:var(--blue);
+}
+.history {
+  margin-top:15px;
+  background:#f7f9fc;
+  padding:14px;
+  border-radius:9px;
+  font-size:13px;
+  line-height:1.8;
+}
+[hidden] { display:none!important; }
+@media(max-width:800px) {
+  .grid { grid-template-columns:1fr; }
+  main { padding:20px 12px; }
+}
+</style>
+</head>
+
+<body>
+<header>
+  <div class="brand">ANVARO <span>AI</span></div>
+  <nav>
+    <a href="/anvaro-staff-portal.html">Staff Portal</a>
+    <a href="/agency-staff-viewings.html">Viewing Requests</a>
+    <a href="/agency-staff-crm.html">CRM</a>
+  </nav>
+</header>
+
+<main>
+  <h1>Viewing Booking Management</h1>
+  <p class="muted" id="agency">
+    Checking your agency session...
+  </p>
+
+  <div class="notice" id="message" role="status">
+    Loading bookings...
+  </div>
+
+  <div class="grid">
+    <section class="panel">
+      <h2>Manage Appointment</h2>
+
+      <label for="request">Viewing Request</label>
+      <select id="request">
+        <option value="">Select a viewing request</option>
+      </select>
+
+      <p id="selectedStatus" class="muted">
+        Select a request to view its booking status.
+      </p>
+
+      <label for="date">Appointment Date</label>
+      <input id="date" type="date">
+
+      <label for="time">Appointment Time (UK)</label>
+      <input id="time" type="time" value="14:00">
+
+      <div class="actions">
+        <button id="confirm" type="button" disabled>
+          Confirm Booking
+        </button>
+
+        <button id="reschedule" class="secondary"
+          type="button" disabled>
+          Reschedule
+        </button>
+      </div>
+
+      <label for="reason">Cancellation Reason</label>
+      <textarea id="reason" maxlength="300"
+        placeholder="Reason for cancelling the appointment"></textarea>
+
+      <div class="actions">
+        <button id="cancel" class="danger"
+          type="button" disabled>
+          Cancel Booking
+        </button>
+
+        <button id="historyButton" class="secondary"
+          type="button" disabled>
+          View History
+        </button>
+      </div>
+
+      <div id="history" class="history" hidden></div>
+    </section>
+
+    <section class="panel">
+      <h2>Booking Information</h2>
+
+      <p class="muted">
+        Confirm only an appointment whose date and time
+        have been agreed and checked by the agency.
+      </p>
+
+      <p class="muted">
+        All times use Europe/London.
+        Calendar availability and customer notifications
+        are not connected yet.
+      </p>
+
+      <p class="muted">
+        Double-booking protection currently checks
+        identical start times for the same property.
+        It does not detect overlapping appointment durations.
+      </p>
+
+      <button id="refresh" class="secondary" type="button">
+        Refresh Bookings
+      </button>
+    </section>
+  </div>
+
+  <section class="panel">
+    <h2>All Viewing Appointments</h2>
+
+    <div class="wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Property</th>
+            <th>Viewing Reference</th>
+            <th>Request Status</th>
+            <th>Appointment</th>
+            <th>Booking Status</th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<script>
+(() => {
+  "use strict";
+
+  const $ = id => document.getElementById(id);
+  const base = "/v1/agency/staff/bookings";
+
+  let records = [];
+  let busy = false;
+  let authenticated = false;
+
+  function showMessage(text, error = false) {
+    $("message").textContent = text;
+    $("message").className =
+      "notice " + (error ? "error" : "success");
+  }
+
+  async function api(path = "", options = {}) {
+    const response = await fetch(base + path, {
+      credentials:"same-origin",
+      cache:"no-store",
+      ...options
+    });
+
+    const result = await response.json().catch(() => ({}));
+
+    if (!response.ok) {
+      const error = new Error(
+        typeof result.detail === "string"
+          ? result.detail
+          : "Request failed (" + response.status + ")"
+      );
+
+      error.status = response.status;
+      throw error;
+    }
+
+    return result;
+  }
+
+  function writeOptions(method, data) {
+    return {
+      method,
+      headers:{
+        "Content-Type":"application/json",
+        "X-Anvaro-Client":"agency-portal"
+      },
+      body:JSON.stringify(data)
+    };
+  }
+
+  function selectedRecord() {
+    return records.find(
+      record => record.request_id === $("request").value
+    );
+  }
+
+  function updateActions() {
+    const record = selectedRecord();
+
+    const active = Boolean(
+      authenticated && record &&
+      record.booking_status === "confirmed"
+    );
+
+    const notBooked = Boolean(
+      authenticated && record &&
+      !record.booking_status &&
+      record.request_status !== "cancelled"
+    );
+
+    $("confirm").disabled = busy || !notBooked;
+    $("reschedule").disabled = busy || !active;
+    $("cancel").disabled = busy || !active;
+    $("historyButton").disabled = busy || !record;
+
+    $("selectedStatus").textContent = !record
+      ? "Select a viewing request."
+      : "Request: " + record.request_status +
+        " | Booking: " +
+        (record.booking_status || "Not confirmed");
+
+    if (record) {
+      $("date").value = record.viewing_date || $("date").value;
+      $("time").value = record.viewing_time || $("time").value;
+    }
+  }
+
+  function addCell(tr, value) {
+    const td = document.createElement("td");
+    td.textContent = value == null ? "—" : String(value);
+    tr.appendChild(td);
+  }
+
+  function renderRows() {
+    const tbody = $("rows");
+    tbody.replaceChildren();
+
+    if (!records.length) {
+      const tr = document.createElement("tr");
+      const td = document.createElement("td");
+      td.colSpan = 5;
+      td.textContent = "No viewing requests available.";
+      tr.appendChild(td);
+      tbody.appendChild(tr);
+      return;
+    }
+
+    for (const record of records) {
+      const tr = document.createElement("tr");
+
+      addCell(tr, record.property_id);
+      addCell(tr, record.request_id);
+      addCell(tr, record.request_status);
+
+      addCell(
+        tr,
+        record.viewing_date
+          ? record.viewing_date + " " + record.viewing_time
+          : "Not scheduled"
+      );
+
+      addCell(
+        tr,
+        record.booking_status || "No booking"
+      );
+
+      tbody.appendChild(tr);
+    }
+  }
+
+  async function loadBookings() {
+    const selected = $("request").value;
+    busy = true;
+    updateActions();
+
+    try {
+      const data = await api("");
+
+      authenticated = true;
+      $("agency").textContent =
+        "Agency: " + data.agency_id;
+
+      records = Array.isArray(data.requests)
+        ? data.requests : [];
+
+      $("request").replaceChildren();
+
+      const blank = document.createElement("option");
+      blank.value = "";
+      blank.textContent = "Select viewing request";
+      $("request").appendChild(blank);
+
+      for (const record of records) {
+        const option = document.createElement("option");
+        option.value = record.request_id;
+        option.textContent =
+          record.property_id + " — " + record.request_id;
+        $("request").appendChild(option);
+      }
+
+      if (records.some(r => r.request_id === selected)) {
+        $("request").value = selected;
+      }
+
+      renderRows();
+      showMessage("Booking information loaded.");
+
+    } catch (error) {
+      authenticated = false;
+      records = [];
+      $("rows").replaceChildren();
+
+      if (error.status === 401) {
+        $("agency").textContent = "Staff sign-in required.";
+        showMessage("Please sign in to Anvaro AI.", true);
+
+        const link = document.createElement("a");
+        link.href = "/agency-staff-login.html";
+        link.textContent = " Open login";
+        $("message").appendChild(link);
+      } else {
+        showMessage(error.message, true);
+      }
+
+    } finally {
+      busy = false;
+      updateActions();
+    }
+  }
+
+  async function performAction(action) {
+    const record = selectedRecord();
+
+    if (!record || busy) return;
+
+    const path =
+      "/" + encodeURIComponent(record.request_id) +
+      "/" + action;
+
+    let options;
+
+    if (action === "cancel") {
+      const reason = $("reason").value.trim();
+
+      if (reason.length < 5) {
+        showMessage(
+          "Please provide a cancellation reason.",
+          true
+        );
+        return;
+      }
+
+      options = writeOptions("POST", {reason});
+
+    } else {
+      if (!$("date").value || !$("time").value) {
+        showMessage(
+          "Please enter an appointment date and time.",
+          true
+        );
+        return;
+      }
+
+      options = writeOptions(
+        action === "reschedule" ? "PATCH" : "POST",
+        {
+          date:$("date").value,
+          time:$("time").value
+        }
+      );
+    }
+
+    if (!confirm(
+      "Are you sure you want to " + action +
+      " this viewing appointment?"
+    )) return;
+
+    busy = true;
+    updateActions();
+
+    try {
+      const result = await api(path, options);
+
+      if (action === "cancel") $("reason").value = "";
+
+      await loadBookings();
+
+      showMessage(
+        "Appointment " + result.status + " successfully."
+      );
+
+    } catch (error) {
+      showMessage(error.message, true);
+
+    } finally {
+      busy = false;
+      updateActions();
+    }
+  }
+
+  async function showHistory() {
+    const record = selectedRecord();
+    if (!record) return;
+
+    try {
+      const data = await api(
+        "/" + encodeURIComponent(record.request_id) +
+        "/history"
+      );
+
+      $("history").replaceChildren();
+
+      if (!data.events.length) {
+        $("history").textContent = "No booking history yet.";
+      } else {
+        for (const event of data.events) {
+          const p = document.createElement("p");
+
+          p.textContent =
+            event.created_at + " | " +
+            event.action + " | " +
+            (event.old_date || "") + " " +
+            (event.old_time || "") +
+            " → " +
+            (event.new_date || "") + " " +
+            (event.new_time || "") +
+            (event.reason ? " | " + event.reason : "") +
+            " | Staff: " + event.staff_id;
+
+          $("history").appendChild(p);
+        }
+      }
+
+      $("history").hidden = false;
+
+    } catch (error) {
+      showMessage(error.message, true);
+    }
+  }
+
+  $("request").addEventListener("change", () => {
+    $("history").hidden = true;
+    $("date").value = "";
+    $("time").value = "14:00";
+    updateActions();
+  });
+
+  $("confirm").addEventListener("click", () =>
+    performAction("confirm")
+  );
+
+  $("reschedule").addEventListener("click", () =>
+    performAction("reschedule")
+  );
+
+  $("cancel").addEventListener("click", () =>
+    performAction("cancel")
+  );
+
+  $("historyButton").addEventListener("click", showHistory);
+
+  $("refresh").addEventListener("click", loadBookings);
+
+  loadBookings();
+})();
+</script>
+</body>
+</html>

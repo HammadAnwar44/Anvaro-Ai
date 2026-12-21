@@ -1,0 +1,35 @@
+.venv/
+.env
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Local development data
+data/leads.json
+data/estate_agent.db
+data/estate_agent.db-*
+# Frontend dependencies and build files
+node_modules/
+.angular/
+dist/
+
+# Private data and generated reports
+data/
+viewing-requests.csv
+dashboard_report.json
+angular-build-error.txt
+
+# Local secrets
+.env.*
+!.env.example
+*.db
+*.sqlite
+*.sqlite3
+*.log
+
+# Development installers and backups
+AnvaroInstallers/
+app/AnvaroStep*.py
+app/AnvaroProperties.py
+*.bak
+*.backup

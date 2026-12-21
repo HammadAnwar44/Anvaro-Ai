@@ -1,0 +1,384 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Estate AI | Agency Portal</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f7fb;color:#17233b;font-family:Arial,Helvetica,sans-serif}
+header{background:#fff;border-bottom:1px solid #e1e7f0;padding:20px 5%;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.brand{font-size:25px;font-weight:800;color:#244e9b}
+.subtitle,.muted{color:#7e8aa0;font-size:13px}
+nav{display:flex;flex-wrap:wrap;gap:10px}
+nav a,.link{display:inline-block;color:#244e9b;text-decoration:none;border:1px solid #d8e2f2;border-radius:9px;padding:11px 14px;font-size:13px;font-weight:700;background:white}
+nav a:hover,.link:hover{background:#edf3ff}
+main{max-width:1350px;margin:auto;padding:34px 20px}
+h1{font-size:30px;margin:0 0 9px}
+h2{font-size:19px;margin:0 0 18px}
+p{line-height:1.6}
+.panel,.stat{background:#fff;border:1px solid #e0e7f0;border-radius:15px}
+.panel{padding:24px;margin-bottom:22px}
+label{display:block;font-size:13px;font-weight:700;margin-bottom:9px}
+.login{display:flex;gap:12px;align-items:end;flex-wrap:wrap}
+.field{flex:1;min-width:230px}
+input{width:100%;border:1px solid #d7e0ee;border-radius:9px;padding:13px;font:inherit}
+button{border:1px solid #244e9b;background:#244e9b;color:white;border-radius:9px;padding:12px 18px;font-weight:700;cursor:pointer}
+button.secondary{background:#fff;color:#244e9b}
+button:disabled{opacity:.55;cursor:not-allowed}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px;margin-bottom:22px}
+.stat{padding:22px}
+.stat strong{display:block;font-size:33px;color:#244e9b;margin-bottom:8px}
+.stat span{color:#7b889d;font-size:12px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:450px}
+th{text-align:left;color:#7b889d;background:#f6f8fc;font-size:12px;padding:13px}
+td{border-top:1px solid #edf1f6;font-size:12px;padding:13px}
+.badge{display:inline-block;border-radius:15px;background:#eef3fc;color:#244e9b;padding:6px 9px;font-weight:bold}
+.notice{font-size:13px;margin-top:13px;color:#16764d;min-height:18px}
+.error{color:#b02e3d}
+.section-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.section-heading h2{margin:0}
+.section-heading a{font-size:12px;color:#244e9b}
+footer{text-align:center;color:#8491a5;font-size:12px;padding:22px}
+[hidden]{display:none!important}
+@media(max-width:850px){
+.grid{grid-template-columns:1fr}
+.stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+main{padding:22px 12px}
+}
+</style>
+</head>
+
+<body>
+<header>
+  <div>
+    <div class="brand">Estate AI</div>
+    <div class="subtitle">Unified Agency Portal</div>
+  </div>
+  <nav>
+    <a href="/agency-dashboard.html">Viewing Management</a>
+    <a href="/crm-dashboard.html">CRM Pipeline</a>
+    <a href="/">Customer Website</a>
+  </nav>
+</header>
+
+<main>
+  <h1>Agency Overview</h1>
+  <p class="muted">
+    Monitor property enquiries, follow-ups, and CRM opportunities
+    from one place.
+  </p>
+
+  <section class="panel">
+    <div class="login">
+      <div class="field">
+        <label for="key">Agency API key (local demo only)</label>
+        <input id="key" type="password"
+          placeholder="Enter agency API key" autocomplete="off">
+      </div>
+      <button id="connect">Connect</button>
+      <button id="refresh" class="secondary" disabled>Refresh</button>
+      <button id="disconnect" class="secondary" disabled>Disconnect</button>
+    </div>
+    <div id="status" class="notice" role="status">
+      Connect to load the agency overview.
+    </div>
+    <p class="muted">
+      For fictional local testing only. API key remains in this tab's
+      memory and is not saved to browser storage.
+    </p>
+  </section>
+
+  <section id="overview" hidden>
+    <p id="agencyName" class="muted"></p>
+
+    <div class="stats">
+      <div class="stat">
+        <strong id="viewingCount">0</strong>
+        <span>Viewing requests</span>
+      </div>
+      <div class="stat">
+        <strong id="pendingCount">0</strong>
+        <span>Awaiting contact</span>
+      </div>
+      <div class="stat">
+        <strong id="leadCount">0</strong>
+        <span>CRM leads</span>
+      </div>
+      <div class="stat">
+        <strong id="linkedCount">0</strong>
+        <span>Linked enquiries</span>
+      </div>
+    </div>
+
+    <div class="grid">
+      <section class="panel">
+        <div class="section-heading">
+          <h2>Recent Viewing Requests</h2>
+          <a href="/agency-dashboard.html">Manage requests</a>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Property</th>
+                <th>Reference</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="viewings"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="section-heading">
+          <h2>CRM Pipeline</h2>
+          <a href="/crm-dashboard.html">Manage leads</a>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Property</th>
+                <th>Lead</th>
+                <th>Stage</th>
+              </tr>
+            </thead>
+            <tbody id="leads"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <section class="panel">
+      <h2>Linked Viewing Requests and CRM Leads</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Property</th>
+              <th>Viewing Request</th>
+              <th>CRM Lead</th>
+              <th>Viewing Status</th>
+            </tr>
+          </thead>
+          <tbody id="links"></tbody>
+        </table>
+      </div>
+      <p class="muted">
+        Only explicitly linked records are shown here.
+        A property match alone does not prove customer identity.
+      </p>
+    </section>
+
+    <p id="updatedAt" class="muted"></p>
+  </section>
+</main>
+
+<footer>
+  Estate AI — Fictional demonstration data.
+  This portal is not approved for production use.
+</footer>
+
+<script>
+(() => {
+  "use strict";
+
+  let apiKey = "";
+  let timer = null;
+  let loading = false;
+  let sessionVersion = 0;
+
+  const $ = id => document.getElementById(id);
+
+  function setStatus(text, error = false) {
+    $("status").textContent = text;
+    $("status").className = error ? "notice error" : "notice";
+  }
+
+  async function get(path, key) {
+    const response = await fetch(path, {
+      headers: {
+        "Authorization": "Bearer " + key,
+        "Accept": "application/json"
+      },
+      cache: "no-store"
+    });
+
+    const data = await response.json().catch(() => ({}));
+
+    if (!response.ok) {
+      throw new Error(
+        typeof data.detail === "string"
+          ? data.detail
+          : "API request failed (" + response.status + ")"
+      );
+    }
+
+    return data;
+  }
+
+  function appendCell(row, value) {
+    const td = document.createElement("td");
+    td.textContent = value == null ? "—" : String(value);
+    row.appendChild(td);
+  }
+
+  function renderRows(id, records, fields, emptyText) {
+    const body = $(id);
+    body.replaceChildren();
+
+    if (!records.length) {
+      const row = document.createElement("tr");
+      const td = document.createElement("td");
+      td.colSpan = fields.length;
+      td.textContent = emptyText;
+      row.appendChild(td);
+      body.appendChild(row);
+      return;
+    }
+
+    for (const record of records.slice(0, 10)) {
+      const row = document.createElement("tr");
+      for (const field of fields) {
+        appendCell(row, record[field]);
+      }
+      body.appendChild(row);
+    }
+  }
+
+  async function loadOverview() {
+    if (!apiKey || loading) return;
+
+    loading = true;
+    const key = apiKey;
+    const version = sessionVersion;
+    $("refresh").disabled = true;
+
+    try {
+      const [viewings, crm, leads, links] = await Promise.all([
+        get("/v1/agency/viewing-requests", key),
+        get("/v1/agency/crm/summary", key),
+        get("/v1/agency/crm/leads", key),
+        get("/v1/agency/viewing-crm-links", key)
+      ]);
+
+      if (version !== sessionVersion) return;
+
+      const agency = viewings.agency_id;
+
+      if (
+        !agency ||
+        agency !== crm.agency_id ||
+        agency !== leads.agency_id ||
+        agency !== links.agency_id
+      ) {
+        throw new Error("Agency identity mismatch across APIs.");
+      }
+
+      const viewingRows = Array.isArray(viewings.requests)
+        ? viewings.requests : [];
+
+      const leadRows = Array.isArray(leads.leads)
+        ? leads.leads : [];
+
+      const linkRows = Array.isArray(links.links)
+        ? links.links : [];
+
+      $("agencyName").textContent = "Agency: " + agency;
+      $("viewingCount").textContent =
+        viewings.total ?? viewingRows.length;
+
+      $("pendingCount").textContent =
+        (viewings.summary || {}).requested ?? 0;
+
+      $("leadCount").textContent =
+        crm.total_leads ?? leadRows.length;
+
+      $("linkedCount").textContent =
+        links.total ?? linkRows.length;
+
+      renderRows(
+        "viewings", viewingRows,
+        ["property_id", "request_id", "status"],
+        "No viewing requests found."
+      );
+
+      renderRows(
+        "leads", leadRows,
+        ["property_id", "lead_id", "status"],
+        "No CRM leads found."
+      );
+
+      renderRows(
+        "links", linkRows,
+        ["property_id", "request_id", "lead_id", "viewing_status"],
+        "No linked CRM records yet."
+      );
+
+      $("overview").hidden = false;
+      $("disconnect").disabled = false;
+      $("updatedAt").textContent =
+        "Last updated: " + new Date().toLocaleString("en-GB");
+
+      setStatus("Agency overview updated successfully.");
+
+    } catch (error) {
+      if (version === sessionVersion) {
+        setStatus(error.message || "Unable to load overview.", true);
+      }
+    } finally {
+      loading = false;
+      $("refresh").disabled = !apiKey;
+    }
+  }
+
+  function disconnect() {
+    sessionVersion++;
+    apiKey = "";
+    $("key").value = "";
+    $("overview").hidden = true;
+    $("refresh").disabled = true;
+    $("disconnect").disabled = true;
+
+    if (timer !== null) {
+      clearInterval(timer);
+      timer = null;
+    }
+
+    setStatus("Disconnected.");
+  }
+
+  $("connect").addEventListener("click", async () => {
+    const key = $("key").value.trim();
+
+    if (!key) {
+      setStatus("Enter your agency API key.", true);
+      return;
+    }
+
+    disconnect();
+    apiKey = key;
+    $("key").value = "";
+
+    await loadOverview();
+
+    if (!$("overview").hidden) {
+      timer = setInterval(loadOverview, 30000);
+    }
+  });
+
+  $("refresh").addEventListener("click", loadOverview);
+  $("disconnect").addEventListener("click", disconnect);
+
+  window.addEventListener("beforeunload", () => {
+    if (timer !== null) clearInterval(timer);
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,400 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anvaro AI | Staff Portal</title>
+
+<style>
+:root {
+  --navy: #081b3b;
+  --blue: #244e93;
+  --gold: #d6a02c;
+  --bg: #f5f7fb;
+  --line: #e0e7f0;
+  --muted: #718096;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--navy);
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+header {
+  background: white;
+  border-bottom: 1px solid var(--line);
+  padding: 22px 5%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.brand {
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.brand span { color: var(--gold); }
+
+header .subtitle {
+  margin-top: 5px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+button {
+  border: 1px solid var(--blue);
+  background: var(--blue);
+  color: white;
+  padding: 11px 17px;
+  border-radius: 9px;
+  cursor: pointer;
+  font-weight: 700;
+}
+
+button:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+main {
+  max-width: 1250px;
+  margin: auto;
+  padding: 36px 20px;
+}
+
+h1 {
+  font-size: 30px;
+  margin: 0 0 10px;
+}
+
+h2 {
+  font-size: 18px;
+  margin: 0 0 12px;
+}
+
+.muted {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.notice {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 16px;
+  margin: 20px 0;
+  font-size: 14px;
+}
+
+.notice.error { color: #b42318; }
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin: 28px 0;
+}
+
+.stat {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 24px;
+}
+
+.stat strong {
+  display: block;
+  font-size: 32px;
+  color: var(--blue);
+  margin-bottom: 9px;
+}
+
+.stat span {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.card {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  padding: 25px;
+}
+
+.card:hover {
+  border-color: #b5c5e1;
+}
+
+.card .number {
+  color: var(--gold);
+  font-size: 13px;
+  font-weight: 800;
+  margin-bottom: 18px;
+}
+
+.card p {
+  min-height: 58px;
+  line-height: 1.6;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.card a, .login-link {
+  display: inline-block;
+  background: var(--blue);
+  color: white;
+  text-decoration: none;
+  padding: 11px 17px;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.card a:hover, .login-link:hover {
+  background: var(--navy);
+}
+
+footer {
+  text-align: center;
+  padding: 35px 15px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+[hidden] { display: none !important; }
+
+@media (max-width: 900px) {
+  .cards { grid-template-columns: 1fr; }
+  .stats { grid-template-columns: repeat(2, 1fr); }
+  .card p { min-height: auto; }
+}
+
+@media (max-width: 500px) {
+  .stats { grid-template-columns: 1fr; }
+  main { padding: 23px 12px; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div>
+    <div class="brand">ANVARO <span>AI</span></div>
+    <div class="subtitle">Agency Staff Management Portal</div>
+  </div>
+
+  <button id="logout" type="button" hidden>
+    Sign Out
+  </button>
+</header>
+
+<main>
+  <h1>Welcome to Anvaro AI</h1>
+  <p id="staffInfo" class="muted">
+    Verifying your staff session...
+  </p>
+
+  <div id="notice" class="notice" role="status">
+    Loading your agency dashboard...
+  </div>
+
+  <section id="portal" hidden>
+
+    <div class="stats">
+      <div class="stat">
+        <strong id="viewings">0</strong>
+        <span>Viewing Requests</span>
+      </div>
+
+      <div class="stat">
+        <strong id="awaiting">0</strong>
+        <span>Awaiting Contact</span>
+      </div>
+
+      <div class="stat">
+        <strong id="leads">0</strong>
+        <span>CRM Leads</span>
+      </div>
+
+      <div class="stat">
+        <strong id="linked">0</strong>
+        <span>Linked Enquiries</span>
+      </div>
+    </div>
+
+    <h2>Agency Management</h2>
+
+    <div class="cards">
+
+      <div class="card">
+        <div class="number">01 / OVERVIEW</div>
+        <h2>Agency Dashboard</h2>
+        <p>
+          View your agency's latest enquiries,
+          CRM statistics and linked records.
+        </p>
+        <a href="/agency-staff-dashboard.html">
+          Open Dashboard
+        </a>
+      </div>
+
+      <div class="card">
+        <div class="number">02 / ENQUIRIES</div>
+        <h2>Viewing Management</h2>
+        <p>
+          Review viewing requests and update
+          customer contact statuses.
+        </p>
+        <a href="/agency-staff-viewings.html">
+          Manage Viewings
+        </a>
+      </div>
+
+      <div class="card">
+        <div class="number">03 / SALES PIPELINE</div>
+        <h2>CRM & Follow-ups</h2>
+        <p>
+          Manage CRM leads, review activity
+          history and record follow-up notes.
+        </p>
+        <a href="/agency-staff-crm.html">
+          Open CRM
+        </a>
+      </div>
+
+    </div>
+  </section>
+
+  <section id="signedOut" hidden>
+    <p class="muted">
+      Sign in to access your agency's information.
+    </p>
+    <a class="login-link" href="/agency-staff-login.html">
+      Staff Sign In
+    </a>
+  </section>
+
+</main>
+
+<footer>
+  Anvaro AI — Agency Management Platform
+</footer>
+
+<script>
+(() => {
+  "use strict";
+
+  const $ = id => document.getElementById(id);
+  const API = "/v1/agency/staff";
+
+  async function request(path, options = {}) {
+    const response = await fetch(API + path, {
+      credentials: "same-origin",
+      cache: "no-store",
+      ...options
+    });
+
+    const data = await response.json().catch(() => ({}));
+
+    if (!response.ok) {
+      const error = new Error(
+        typeof data.detail === "string"
+          ? data.detail
+          : "Request failed (" + response.status + ")"
+      );
+      error.status = response.status;
+      throw error;
+    }
+
+    return data;
+  }
+
+  function showSignedOut(message) {
+    $("portal").hidden = true;
+    $("signedOut").hidden = false;
+    $("logout").hidden = true;
+    $("staffInfo").textContent = "";
+    $("notice").textContent = message;
+  }
+
+  async function loadPortal() {
+    try {
+      const data = await request("/overview");
+
+      $("staffInfo").textContent =
+        "Agency: " + data.staff.agency_id +
+        " | " + data.staff.email +
+        " | Role: " + data.staff.role;
+
+      $("viewings").textContent =
+        data.summary.viewing_requests;
+
+      $("awaiting").textContent =
+        data.summary.awaiting_contact;
+
+      $("leads").textContent =
+        data.summary.crm_leads;
+
+      $("linked").textContent =
+        data.summary.linked_enquiries;
+
+      $("portal").hidden = false;
+      $("signedOut").hidden = true;
+      $("logout").hidden = false;
+
+      $("notice").textContent =
+        "Agency information loaded successfully.";
+
+    } catch (error) {
+      showSignedOut(
+        error.status === 401
+          ? "Your session has expired or you are not signed in."
+          : "Unable to load agency information: " + error.message
+      );
+    }
+  }
+
+  $("logout").addEventListener("click", async () => {
+    $("logout").disabled = true;
+
+    try {
+      await request("/logout", {
+        method: "POST",
+        headers: {
+          "X-Anvaro-Client": "agency-portal"
+        }
+      });
+
+      window.location.replace(
+        "/agency-staff-login.html"
+      );
+
+    } catch (error) {
+      $("notice").textContent = error.message;
+      $("logout").disabled = false;
+    }
+  });
+
+  loadPortal();
+})();
+</script>
+
+</body>
+</html>

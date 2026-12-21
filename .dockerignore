@@ -1,0 +1,49 @@
+
+# Secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Python virtual environments
+.venv/
+venv/
+env/
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Git and editor files
+.git/
+.gitignore
+.vscode/
+.idea/
+
+# Local database and fictional data
+# Data is mounted separately by Compose
+data/
+
+# Test files
+tests/
+
+# Logs and temporary files
+*.log
+*.tmp
+*.bak
+*.zip
+
+# Local outputs
+dashboard_report.json
+coverage.xml
+htmlcov/
+.coverage
+
+# Documentation not needed by image
+STEP_*.md
+README.md

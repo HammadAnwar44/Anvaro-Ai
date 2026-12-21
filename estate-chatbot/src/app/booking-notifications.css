@@ -1,0 +1,268 @@
+
+:host {
+  display: inline-block;
+  position: relative;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+}
+
+.notification-container {
+  position: relative;
+}
+
+.bell-button {
+  position: relative;
+  width: 43px;
+  height: 43px;
+  display: grid;
+  place-items: center;
+  background: white;
+  border: 1px solid #dce3ed;
+  border-radius: 10px;
+}
+
+.bell-icon {
+  font-size: 20px;
+}
+
+.notification-count {
+  position: absolute;
+  top: -7px;
+  right: -6px;
+  min-width: 19px;
+  padding: 3px 5px;
+  background: #d6a02c;
+  color: #081b3b;
+  border-radius: 12px;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.notification-panel {
+  position: absolute;
+  top: calc(100% + 12px);
+  right: 0;
+  width: min(400px, calc(100vw - 24px));
+  max-height: 72vh;
+  display: flex;
+  flex-direction: column;
+  background: white;
+  border: 1px solid #e0e7f0;
+  border-radius: 15px;
+  box-shadow: 0 15px 40px rgba(8, 27, 59, .14);
+  z-index: 1000;
+  overflow: hidden;
+}
+
+.panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 17px;
+  border-bottom: 1px solid #e8edf4;
+}
+
+.panel-header h3 {
+  margin: 0 0 5px;
+  color: #081b3b;
+  font-size: 17px;
+}
+
+.panel-header p {
+  margin: 0;
+  color: #718096;
+  font-size: 12px;
+}
+
+.close-button {
+  border: none;
+  background: transparent;
+  color: #64748b;
+  font-size: 24px;
+}
+
+.panel-actions {
+  padding: 12px 17px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  color: #718096;
+  font-size: 12px;
+}
+
+.action-buttons {
+  display: flex;
+  gap: 7px;
+}
+
+.action-buttons button {
+  padding: 8px 10px;
+  border: 1px solid #e0e7f0;
+  border-radius: 8px;
+  background: #f4f7fb;
+  color: #244e93;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.action-buttons .mark-all-button {
+  background: #244e93;
+  color: white;
+  border-color: #244e93;
+}
+
+.notification-list {
+  overflow-y: auto;
+}
+
+.notification-item {
+  padding: 16px 17px;
+  border-top: 1px solid #eef1f6;
+  background: white;
+}
+
+.notification-item.unread {
+  background: #f5f8ff;
+}
+
+.notification-heading {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+}
+
+.event-icon {
+  width: 30px;
+  height: 30px;
+  min-width: 30px;
+  display: grid;
+  place-items: center;
+  border-radius: 9px;
+  background: #edf2fb;
+  color: #244e93;
+  font-weight: bold;
+}
+
+.event-icon.is-confirmed {
+  background: #e5f6ed;
+  color: #166a44;
+}
+
+.event-icon.is-cancelled {
+  background: #fff0f2;
+  color: #af2d3b;
+}
+
+.notification-content {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.notification-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.notification-title strong {
+  color: #081b3b;
+  font-size: 13px;
+}
+
+.new-label {
+  padding: 3px 7px;
+  background: #dce9ff;
+  color: #244e93;
+  border-radius: 10px;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.notification-content p {
+  margin: 6px 0;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.property-label {
+  color: #244e93;
+  font-weight: 700;
+}
+
+.event-message,
+.reference,
+.event-date {
+  color: #748198;
+}
+
+.appointment-info {
+  color: #176743;
+  font-weight: 700;
+}
+
+.reason {
+  color: #a82735;
+}
+
+.mark-read-button {
+  margin-top: 9px;
+  padding: 8px 11px;
+  background: white;
+  border: 1px solid #bfd0ea;
+  border-radius: 8px;
+  color: #244e93;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.read-label {
+  display: inline-block;
+  margin-top: 9px;
+  color: #718096;
+  font-size: 11px;
+}
+
+.empty-state {
+  padding: 28px 18px;
+  text-align: center;
+  color: #718096;
+  font-size: 13px;
+}
+
+.empty-state strong {
+  display: block;
+  color: #081b3b;
+}
+
+.error-message {
+  margin: 10px;
+  padding: 12px;
+  border-radius: 8px;
+  background: #fff0f2;
+  color: #a82735;
+  font-size: 12px;
+}
+
+.panel-footer {
+  padding: 13px 17px;
+  border-top: 1px solid #e8edf4;
+  color: #8995a6;
+  font-size: 11px;
+  line-height: 1.5;
+}

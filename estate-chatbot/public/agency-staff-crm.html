@@ -1,0 +1,454 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anvaro AI | Staff CRM</title>
+<style>
+:root {
+  --navy:#081b3b;
+  --blue:#244e93;
+  --gold:#d6a02c;
+  --line:#e1e7f0;
+  --muted:#748196;
+  --bg:#f5f7fb;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--navy);font-family:Arial,Helvetica,sans-serif}
+header{background:#fff;border-bottom:1px solid var(--line);padding:22px 5%;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.brand{font-size:25px;font-weight:800}
+.brand span{color:var(--gold)}
+nav{display:flex;gap:9px;flex-wrap:wrap}
+nav a{padding:10px 12px;color:var(--blue);text-decoration:none;border:1px solid var(--line);border-radius:8px;font-size:13px}
+main{max-width:1270px;margin:auto;padding:28px 20px}
+h1{font-size:29px;margin:0 0 10px}
+h2{font-size:20px;margin:0 0 17px}
+p{line-height:1.5}
+.muted{color:var(--muted);font-size:13px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:23px;margin:20px 0}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:650px}
+th{text-align:left;background:#f6f8fb;color:var(--muted);font-size:12px;padding:13px}
+td{border-top:1px solid var(--line);font-size:13px;padding:13px}
+button{border:1px solid var(--blue);background:var(--blue);color:white;border-radius:8px;padding:10px 14px;font-weight:bold;cursor:pointer}
+button.secondary{background:white;color:var(--blue)}
+button:disabled{opacity:.5;cursor:not-allowed}
+select,textarea{border:1px solid #cad6e6;border-radius:8px;padding:10px;font:inherit}
+select{min-width:150px;max-width:100%}
+textarea{width:100%;min-height:100px;resize:vertical}
+.field{margin:16px 0}
+label{display:block;font-weight:600;font-size:13px;margin-bottom:8px}
+.notice{padding:12px 15px;border:1px solid var(--line);border-radius:8px;background:#fff;margin:15px 0;font-size:13px;min-height:42px}
+.error{color:#b42318}
+.success{color:#167348}
+.badge{display:inline-block;background:#eff4fb;color:var(--blue);padding:6px 9px;border-radius:12px;font-weight:bold}
+.actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.history{margin:13px 0;padding:13px 16px;background:#f7f9fc;border-radius:8px;font-size:13px;line-height:1.8}
+.history p{margin:6px 0}
+[hidden]{display:none!important}
+@media(max-width:600px){main{padding:18px 12px}.panel{padding:15px}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">ANVARO <span>AI</span></div>
+  <nav>
+    <a href="/agency-staff-dashboard.html">Overview</a>
+    <a href="/agency-staff-viewings.html">Viewing Management</a>
+    <a href="/agency-staff-login.html">Staff Account</a>
+  </nav>
+</header>
+
+<main>
+  <h1>Agency CRM & Follow-ups</h1>
+  <p class="muted" id="agency">Verifying staff session...</p>
+  <div class="notice" id="message" role="status" aria-live="polite"></div>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>CRM Sales Pipeline</h2>
+      <button id="refresh" class="secondary" type="button">Refresh</button>
+    </div>
+    <p class="muted" id="leadCount"></p>
+    <div class="wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Lead</th>
+            <th>Property</th>
+            <th>Current Stage</th>
+            <th>Update Stage</th>
+            <th>History</th>
+          </tr>
+        </thead>
+        <tbody id="leadRows"></tbody>
+      </table>
+    </div>
+    <div class="history" id="history" hidden></div>
+  </section>
+
+  <section class="panel">
+    <h2>Viewing Follow-up Notes</h2>
+    <p class="muted">Choose a viewing request to review or add notes.</p>
+
+    <div class="field">
+      <label for="viewing">Viewing Request</label>
+      <select id="viewing" disabled>
+        <option value="">Loading viewing requests...</option>
+      </select>
+    </div>
+
+    <button id="loadNotes" class="secondary" type="button" disabled>
+      View Follow-up History
+    </button>
+
+    <div class="history" id="notes" hidden></div>
+
+    <div class="field">
+      <label for="note">New Follow-up Note</label>
+      <textarea id="note" maxlength="1000"
+        placeholder="Record a fictional customer follow-up..."></textarea>
+      <p class="muted">Maximum 1,000 characters.</p>
+    </div>
+
+    <button id="saveNote" type="button" disabled>
+      Save Follow-up Note
+    </button>
+  </section>
+</main>
+
+<script>
+(() => {
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const base = "/v1/agency/staff";
+  const stages = [
+    "new", "contacted", "qualified",
+    "viewing_scheduled", "converted", "lost"
+  ];
+  const transitions = {
+    new:["contacted","qualified","lost"],
+    contacted:["qualified","lost"],
+    qualified:["viewing_scheduled","lost"],
+    viewing_scheduled:["converted","lost"],
+    converted:[],
+    lost:["contacted"]
+  };
+  let busy = false;
+  let agencyId = "";
+
+  function message(value, error = false) {
+    $("message").textContent = value;
+    $("message").className =
+      "notice " + (error ? "error" : "success");
+  }
+
+  async function api(path, options = {}) {
+    const response = await fetch(base + path, {
+      credentials:"same-origin",
+      cache:"no-store",
+      ...options
+    });
+    const result = await response.json().catch(() => ({}));
+
+    if (!response.ok) {
+      const error = new Error(
+        typeof result.detail === "string"
+          ? result.detail
+          : "Request failed (" + response.status + ")"
+      );
+      error.status = response.status;
+      throw error;
+    }
+    return result;
+  }
+
+  function writeOptions() {
+    return {
+      headers:{
+        "Content-Type":"application/json",
+        "X-Anvaro-Client":"agency-portal"
+      }
+    };
+  }
+
+  function cell(row, value) {
+    const td = document.createElement("td");
+    td.textContent = value == null ? "—" : String(value);
+    row.appendChild(td);
+    return td;
+  }
+
+  function paragraph(parent, text) {
+    const p = document.createElement("p");
+    p.textContent = text;
+    parent.appendChild(p);
+  }
+
+  async function loadLeads() {
+    const data = await api("/manage/crm/leads");
+
+    if (agencyId !== data.agency_id) {
+      throw new Error("Agency identity mismatch.");
+    }
+
+    const records = Array.isArray(data.leads) ? data.leads : [];
+    $("leadCount").textContent = records.length + " CRM lead(s)";
+    $("leadRows").replaceChildren();
+
+    if (!records.length) {
+      const tr = document.createElement("tr");
+      const td = cell(tr, "No CRM leads found.");
+      td.colSpan = 5;
+      $("leadRows").appendChild(tr);
+      return;
+    }
+
+    for (const lead of records) {
+      const tr = document.createElement("tr");
+      cell(tr, lead.lead_id);
+      cell(tr, lead.property_id);
+
+      const status = cell(tr, "");
+      const badge = document.createElement("span");
+      badge.className = "badge";
+      badge.textContent = lead.status;
+      status.appendChild(badge);
+
+      const action = cell(tr, "");
+      const choices = transitions[lead.status] || [];
+      const select = document.createElement("select");
+
+      for (const stage of choices) {
+        if (!stages.includes(stage)) continue;
+        const option = document.createElement("option");
+        option.value = stage;
+        option.textContent = stage.replaceAll("_", " ");
+        select.appendChild(option);
+      }
+
+      const save = document.createElement("button");
+      save.type = "button";
+      save.textContent = "Save";
+      save.disabled = choices.length === 0;
+
+      if (choices.length) action.appendChild(select);
+      action.appendChild(save);
+
+      save.addEventListener("click", async () => {
+        if (!confirm("Update this lead to " + select.value + "?")) return;
+        save.disabled = true;
+        try {
+          const result = await api(
+            "/manage/crm/leads/" + encodeURIComponent(lead.lead_id),
+            {
+              method:"PATCH",
+              ...writeOptions(),
+              body:JSON.stringify({status:select.value})
+            }
+          );
+          message("CRM stage " + result.status + ".");
+          await loadLeads();
+        } catch (error) {
+          message(error.message, true);
+          save.disabled = false;
+        }
+      });
+
+      const historyCell = cell(tr, "");
+      const historyButton = document.createElement("button");
+      historyButton.type = "button";
+      historyButton.className = "secondary";
+      historyButton.textContent = "History";
+
+      historyButton.addEventListener("click", async () => {
+        historyButton.disabled = true;
+        try {
+          const data = await api(
+            "/manage/crm/leads/" +
+            encodeURIComponent(lead.lead_id) +
+            "/history"
+          );
+          $("history").replaceChildren();
+          paragraph($("history"), "Lead: " + lead.lead_id);
+          if (!data.activities.length) {
+            paragraph($("history"), "No history yet.");
+          }
+          for (const activity of data.activities) {
+            paragraph(
+              $("history"),
+              (activity.created_at || "") + " — " +
+              (activity.old_status || "—") + " → " +
+              (activity.new_status || "—") +
+              (activity.staff_id
+                ? " | Staff: " + activity.staff_id
+                : " | Earlier API update")
+            );
+          }
+          $("history").hidden = false;
+        } catch (error) {
+          message(error.message, true);
+        } finally {
+          historyButton.disabled = false;
+        }
+      });
+      historyCell.appendChild(historyButton);
+      $("leadRows").appendChild(tr);
+    }
+  }
+
+  async function loadViewingOptions() {
+    const data = await api("/viewings");
+    if (agencyId !== data.agency_id) {
+      throw new Error("Agency identity mismatch.");
+    }
+
+    const selected = $("viewing").value;
+    $("viewing").replaceChildren();
+    const blank = document.createElement("option");
+    blank.value = "";
+    blank.textContent = "Select a viewing request";
+    $("viewing").appendChild(blank);
+
+    for (const viewing of data.requests || []) {
+      const option = document.createElement("option");
+      option.value = viewing.request_id;
+      option.textContent =
+        viewing.property_id + " — " + viewing.request_id;
+      $("viewing").appendChild(option);
+    }
+
+    if ([...$("viewing").options].some(o => o.value === selected)) {
+      $("viewing").value = selected;
+    }
+
+    $("viewing").disabled = !(data.requests || []).length;
+    updateNoteButtons();
+  }
+
+  function updateNoteButtons() {
+    const enabled = Boolean($("viewing").value);
+    $("loadNotes").disabled = !enabled;
+    $("saveNote").disabled = !enabled;
+    $("notes").hidden = true;
+  }
+
+  async function loadNotes() {
+    const requestId = $("viewing").value;
+    if (!requestId) return;
+
+    const data = await api(
+      "/manage/viewings/" +
+      encodeURIComponent(requestId) +
+      "/followups"
+    );
+
+    $("notes").replaceChildren();
+
+    if (!data.followups.length) {
+      paragraph($("notes"), "No follow-up notes yet.");
+    } else {
+      for (const note of data.followups) {
+        paragraph(
+          $("notes"),
+          (note.created_at || "") + " — " +
+          note.note +
+          (note.staff_id ? " | Staff: " + note.staff_id : "")
+        );
+      }
+    }
+    $("notes").hidden = false;
+  }
+
+  async function loadEverything() {
+    if (busy) return;
+    busy = true;
+    $("refresh").disabled = true;
+
+    try {
+      const me = await api("/me");
+      agencyId = me.agency_id;
+      $("agency").textContent =
+        "Agency: " + me.agency_id +
+        " | " + me.email +
+        " | " + me.role;
+
+      await Promise.all([
+        loadLeads(),
+        loadViewingOptions()
+      ]);
+      message("Agency data loaded successfully.");
+    } catch (error) {
+      $("leadRows").replaceChildren();
+      $("viewing").disabled = true;
+      $("loadNotes").disabled = true;
+      $("saveNote").disabled = true;
+
+      if (error.status === 401) {
+        $("agency").textContent = "Staff sign-in required.";
+        message("Session expired. Sign in again.", true);
+        const link = document.createElement("a");
+        link.href = "/agency-staff-login.html";
+        link.textContent = " Open staff login";
+        $("message").appendChild(link);
+      } else {
+        message(error.message, true);
+      }
+    } finally {
+      busy = false;
+      $("refresh").disabled = false;
+    }
+  }
+
+  $("refresh").addEventListener("click", loadEverything);
+  $("viewing").addEventListener("change", updateNoteButtons);
+
+  $("loadNotes").addEventListener("click", async () => {
+    try {
+      await loadNotes();
+      message("Follow-up history loaded.");
+    } catch (error) {
+      message(error.message, true);
+    }
+  });
+
+  $("saveNote").addEventListener("click", async () => {
+    const requestId = $("viewing").value;
+    const note = $("note").value.trim();
+
+    if (!requestId || !note) {
+      message("Select a viewing and enter a note.", true);
+      return;
+    }
+
+    $("saveNote").disabled = true;
+    try {
+      await api(
+        "/manage/viewings/" +
+        encodeURIComponent(requestId) +
+        "/followups",
+        {
+          method:"POST",
+          ...writeOptions(),
+          body:JSON.stringify({note})
+        }
+      );
+      $("note").value = "";
+      await loadNotes();
+      message("Follow-up note saved.");
+    } catch (error) {
+      message(error.message, true);
+    } finally {
+      updateNoteButtons();
+      $("notes").hidden = false;
+    }
+  });
+
+  loadEverything();
+})();
+</script>
+</body>
+</html>

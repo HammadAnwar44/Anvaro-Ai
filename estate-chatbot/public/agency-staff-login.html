@@ -1,0 +1,360 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anvaro AI | Agency Staff Login</title>
+
+<style>
+:root {
+  --navy: #071a39;
+  --blue: #174b84;
+  --gold: #d6a02c;
+  --background: #f5f7fb;
+  --border: #dce4ee;
+  --muted: #64748b;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: Arial, Helvetica, sans-serif;
+  background: var(--background);
+  color: var(--navy);
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.card {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  box-shadow: 0 14px 45px rgba(7, 26, 57, .07);
+  padding: 34px;
+  width: 100%;
+  max-width: 440px;
+}
+
+.brand {
+  text-align: center;
+  margin-bottom: 29px;
+}
+
+.logo {
+  font-size: 31px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.logo span { color: var(--gold); }
+
+.subtitle {
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+h1 {
+  font-size: 23px;
+  margin: 0 0 8px;
+}
+
+.description {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+  margin-bottom: 25px;
+}
+
+label {
+  display: block;
+  font-weight: 600;
+  font-size: 13px;
+  margin: 17px 0 8px;
+}
+
+input {
+  display: block;
+  width: 100%;
+  padding: 13px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  font: inherit;
+  font-size: 14px;
+}
+
+input:focus {
+  outline: 2px solid #98b7eb;
+  outline-offset: 1px;
+}
+
+button {
+  width: 100%;
+  margin-top: 22px;
+  padding: 13px;
+  background: var(--navy);
+  color: white;
+  border: none;
+  border-radius: 9px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+button:hover { background: var(--blue); }
+button:disabled { opacity: .6; cursor: wait; }
+
+button.secondary {
+  background: white;
+  color: var(--navy);
+  border: 1px solid var(--border);
+}
+
+.message {
+  margin-top: 16px;
+  font-size: 13px;
+  line-height: 1.5;
+  min-height: 18px;
+}
+
+.error { color: #b42318; }
+.success { color: #167348; }
+
+.account {
+  background: #f8fafc;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  margin-top: 20px;
+  line-height: 1.8;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.footer {
+  text-align: center;
+  color: var(--muted);
+  font-size: 12px;
+  margin-top: 23px;
+}
+
+[hidden] { display: none !important; }
+</style>
+</head>
+
+<body>
+<main class="card">
+
+  <div class="brand">
+    <div class="logo">ANVARO <span>AI</span></div>
+    <div class="subtitle">Agency Management Platform</div>
+  </div>
+
+  <section id="loginSection">
+    <h1>Staff Sign In</h1>
+
+    <p class="description">
+      Sign in to your Anvaro AI agency account.
+    </p>
+
+    <form id="loginForm">
+      <label for="agencyId">Agency ID</label>
+      <input
+        id="agencyId"
+        name="agencyId"
+        type="text"
+        placeholder="AGENCY001"
+        required
+        maxlength="100"
+        autocomplete="organization"
+      >
+
+      <label for="email">Email Address</label>
+      <input
+        id="email"
+        name="email"
+        type="email"
+        placeholder="you@agency.co.uk"
+        required
+        maxlength="254"
+        autocomplete="username"
+      >
+
+      <label for="password">Password</label>
+      <input
+        id="password"
+        name="password"
+        type="password"
+        placeholder="Enter your password"
+        required
+        autocomplete="current-password"
+      >
+
+      <button id="loginButton" type="submit">
+        Sign In
+      </button>
+    </form>
+  </section>
+
+  <section id="accountSection" hidden>
+    <h1>Welcome Back</h1>
+
+    <p class="description">
+      You are securely signed in to Anvaro AI.
+    </p>
+
+    <div class="account">
+      <div><strong>Agency:</strong> <span id="showAgency"></span></div>
+      <div><strong>Email:</strong> <span id="showEmail"></span></div>
+      <div><strong>Role:</strong> <span id="showRole"></span></div>
+      <div><strong>Staff ID:</strong> <span id="showStaff"></span></div>
+    </div>
+
+    <p class="description" style="margin-top:18px">
+      Staff authentication is working.
+      Dashboard access will be connected in the next stage.
+    </p>
+
+    <button id="logoutButton" class="secondary" type="button">
+      Sign Out
+    </button>
+  </section>
+
+  <div id="message" class="message" role="status" aria-live="polite"></div>
+
+  <div class="footer">
+    Anvaro AI — Secure Agency Access
+  </div>
+
+</main>
+
+<script>
+(() => {
+  "use strict";
+
+  const $ = id => document.getElementById(id);
+
+  function showMessage(message, type = "") {
+    const element = $("message");
+    element.textContent = message;
+    element.className = "message " + type;
+  }
+
+  function showSignedOut() {
+    $("loginSection").hidden = false;
+    $("accountSection").hidden = true;
+    $("password").value = "";
+  }
+
+  function showSignedIn(data) {
+    $("loginSection").hidden = true;
+    $("accountSection").hidden = false;
+
+    $("showAgency").textContent = data.agency_id || "";
+    $("showEmail").textContent = data.email || "";
+    $("showRole").textContent = data.role || "";
+    $("showStaff").textContent = data.staff_id || "";
+
+    $("password").value = "";
+    showMessage("Authenticated successfully.", "success");
+  }
+
+  async function request(path, options = {}) {
+    const response = await fetch(
+      "/v1/agency/staff" + path,
+      {
+        credentials: "same-origin",
+        cache: "no-store",
+        ...options
+      }
+    );
+
+    const data = await response.json().catch(() => ({}));
+
+    if (!response.ok) {
+      throw new Error(
+        typeof data.detail === "string"
+          ? data.detail
+          : "Request failed (" + response.status + ")"
+      );
+    }
+
+    return data;
+  }
+
+  $("loginForm").addEventListener("submit", async event => {
+    event.preventDefault();
+
+    const button = $("loginButton");
+    button.disabled = true;
+    showMessage("");
+
+    const payload = {
+      agency_id: $("agencyId").value.trim(),
+      email: $("email").value.trim(),
+      password: $("password").value
+    };
+
+    try {
+      const data = await request("/login", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-Anvaro-Client": "agency-portal"
+        },
+        body: JSON.stringify(payload)
+      });
+
+      showSignedIn(data);
+
+    } catch (error) {
+      showSignedOut();
+      showMessage(error.message, "error");
+
+    } finally {
+      button.disabled = false;
+    }
+  });
+
+  $("logoutButton").addEventListener("click", async () => {
+    const button = $("logoutButton");
+    button.disabled = true;
+
+    try {
+      await request("/logout", {
+        method: "POST",
+        headers: {
+          "X-Anvaro-Client": "agency-portal"
+        }
+      });
+
+      showSignedOut();
+      showMessage("Signed out successfully.", "success");
+
+    } catch (error) {
+      showMessage(error.message, "error");
+
+    } finally {
+      button.disabled = false;
+    }
+  });
+
+  async function restoreSession() {
+    try {
+      const data = await request("/me");
+      showSignedIn(data);
+    } catch {
+      showSignedOut();
+    }
+  }
+
+  restoreSession();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,56 @@
+
+# AI ESTATE AGENT - DOCKER COMPOSE
+# Local development configuration
+
+services:
+
+  estate-agent-api:
+
+    build:
+      context: .
+      dockerfile: Dockerfile
+
+    image: ai-estate-agent:local
+
+    container_name: ai-estate-agent-api
+
+    restart: unless-stopped
+
+    # Keep API accessible only on this computer
+    ports:
+      - "127.0.0.1:8000:8000"
+
+    # Load existing application configuration
+    env_file:
+      - .env
+
+    environment:
+      PYTHONUNBUFFERED: "1"
+      PYTHONDONTWRITEBYTECODE: "1"
+
+      # DEVELOPMENT ONLY: Mock account verification
+      # Tokens are printed to local API logs
+      # Disable before production deployment
+      DEMO_AUTH_TOKENS: "0"
+
+    # Preserve SQLite data between restarts.
+    # Uses your ORIGINAL local data folder.
+    volumes:
+      - ./data:/app/data
+
+    init: true
+
+    security_opt:
+      - no-new-privileges:true
+
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"
+
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s

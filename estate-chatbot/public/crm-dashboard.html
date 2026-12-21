@@ -1,0 +1,866 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Estate AI | CRM Dashboard</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, Helvetica, sans-serif;
+  background: #f5f7fb;
+  color: #17233b;
+}
+
+header {
+  background: white;
+  padding: 20px 5%;
+  border-bottom: 1px solid #e0e7f1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.brand {
+  color: #234d9b;
+  font-size: 25px;
+  font-weight: 800;
+}
+
+.subtitle {
+  color: #8290a5;
+  font-size: 12px;
+  margin-top: 5px;
+}
+
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+nav a {
+  color: #234d9b;
+  font-size: 13px;
+  text-decoration: none;
+}
+
+main {
+  max-width: 1300px;
+  margin: auto;
+  padding: 35px 20px;
+}
+
+h1 {
+  font-size: 30px;
+  margin: 0 0 10px;
+}
+
+h2 {
+  font-size: 21px;
+  margin: 0;
+}
+
+.description,
+.small {
+  color: #7c899e;
+  line-height: 1.6;
+}
+
+.description {
+  font-size: 14px;
+  margin-bottom: 25px;
+}
+
+.small {
+  font-size: 12px;
+}
+
+.panel,
+.stat {
+  background: white;
+  border: 1px solid #e0e7f1;
+  border-radius: 14px;
+}
+
+.panel {
+  padding: 24px;
+  margin-bottom: 22px;
+}
+
+.auth-row,
+.toolbar,
+.actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.auth-field {
+  flex: 1;
+  min-width: 250px;
+}
+
+label {
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+  margin-bottom: 9px;
+}
+
+input,
+select {
+  font: inherit;
+  padding: 12px;
+  border: 1px solid #d6e0ed;
+  border-radius: 9px;
+  background: white;
+  color: #17233b;
+}
+
+input {
+  width: 100%;
+}
+
+button {
+  padding: 11px 17px;
+  border: 1px solid #234d9b;
+  border-radius: 9px;
+  background: #234d9b;
+  color: white;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+button.secondary {
+  background: white;
+  color: #234d9b;
+}
+
+button:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+.message {
+  margin-top: 15px;
+  min-height: 20px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.success {
+  color: #14744d;
+}
+
+.error {
+  color: #b02e3d;
+}
+
+.muted {
+  color: #8390a4;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 22px;
+}
+
+.stat {
+  padding: 24px;
+}
+
+.stat strong {
+  display: block;
+  font-size: 33px;
+  color: #234d9b;
+  margin-bottom: 9px;
+}
+
+.stat span {
+  color: #76839a;
+  font-size: 12px;
+}
+
+.toolbar {
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  min-width: 850px;
+  border-collapse: collapse;
+}
+
+th {
+  background: #f6f8fc;
+  color: #758198;
+  text-align: left;
+  padding: 15px;
+  font-size: 12px;
+}
+
+td {
+  border-top: 1px solid #edf1f6;
+  padding: 14px;
+  font-size: 12px;
+  vertical-align: middle;
+}
+
+td select {
+  min-width: 160px;
+}
+
+.status {
+  display: inline-block;
+  border-radius: 20px;
+  padding: 7px 12px;
+  font-weight: bold;
+  background: #edf1f6;
+}
+
+.new {
+  background: #fff2d6;
+  color: #936100;
+}
+
+.contacted {
+  background: #e6eeff;
+  color: #234d9b;
+}
+
+.qualified {
+  background: #e7f4ff;
+  color: #176a99;
+}
+
+.viewing_scheduled {
+  background: #f0e8ff;
+  color: #7046a4;
+}
+
+.converted {
+  background: #e3f7eb;
+  color: #176440;
+}
+
+.lost {
+  background: #fde7ea;
+  color: #a43845;
+}
+
+.history-entry {
+  padding: 14px;
+  border: 1px solid #e1e8f2;
+  border-radius: 10px;
+  margin-top: 10px;
+  background: #fafcff;
+  font-size: 13px;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+@media(max-width:850px) {
+  .stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  header {
+    flex-wrap: wrap;
+  }
+
+  main {
+    padding: 22px 12px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div>
+    <div class="brand">Estate AI</div>
+    <div class="subtitle">Agency CRM Management</div>
+  </div>
+
+  <nav>
+    <a href="/agency-dashboard.html">Viewing Requests</a>
+    <a href="/">Customer Website</a>
+  </nav>
+</header>
+
+<main>
+
+  <h1>CRM Sales Pipeline</h1>
+
+  <p class="description">
+    Manage agency leads, track customer enquiries
+    and monitor sales pipeline progress.
+  </p>
+
+  <section class="panel">
+
+    <div class="auth-row">
+      <div class="auth-field">
+        <label for="agencyKey">
+          Agency API key (local development only)
+        </label>
+
+        <input
+          id="agencyKey"
+          type="password"
+          placeholder="Enter agency API key"
+          autocomplete="off">
+      </div>
+
+      <button id="connectButton">Connect</button>
+
+      <button
+        id="disconnectButton"
+        class="secondary"
+        disabled>
+        Disconnect
+      </button>
+    </div>
+
+    <div
+      id="message"
+      class="message muted"
+      role="status">
+      Connect to your agency CRM.
+    </div>
+
+    <p class="small">
+      Local demo only. Your key is kept in memory
+      and cleared when you disconnect or close this tab.
+      Do not use real customer data here.
+    </p>
+
+  </section>
+
+  <div id="dashboard" hidden>
+
+    <div class="stats">
+
+      <div class="stat">
+        <strong id="totalLeads">0</strong>
+        <span>Total CRM Leads</span>
+      </div>
+
+      <div class="stat">
+        <strong id="newLeads">0</strong>
+        <span>New Leads</span>
+      </div>
+
+      <div class="stat">
+        <strong id="qualifiedLeads">0</strong>
+        <span>Qualified Leads</span>
+      </div>
+
+      <div class="stat">
+        <strong id="convertedLeads">0</strong>
+        <span>Converted Leads</span>
+      </div>
+
+    </div>
+
+    <section class="panel">
+
+      <div class="toolbar">
+
+        <div>
+          <h2>Agency Leads</h2>
+          <p id="agencyLabel" class="small"></p>
+        </div>
+
+        <div class="actions">
+
+          <select
+            id="stageFilter"
+            aria-label="Filter CRM stage">
+
+            <option value="all">All stages</option>
+            <option value="new">New</option>
+            <option value="contacted">Contacted</option>
+            <option value="qualified">Qualified</option>
+            <option value="viewing_scheduled">
+              Viewing scheduled
+            </option>
+            <option value="converted">Converted</option>
+            <option value="lost">Lost</option>
+
+          </select>
+
+          <button
+            id="refreshButton"
+            class="secondary">
+            Refresh
+          </button>
+
+        </div>
+
+      </div>
+
+      <div class="table-wrap">
+
+        <table>
+          <thead>
+            <tr>
+              <th>Lead ID</th>
+              <th>Property</th>
+              <th>Created</th>
+              <th>Current Stage</th>
+              <th>Update Stage</th>
+              <th>History</th>
+            </tr>
+          </thead>
+
+          <tbody id="leadsBody"></tbody>
+
+        </table>
+
+      </div>
+
+      <p id="lastUpdated" class="small"></p>
+
+    </section>
+
+    <section
+      id="historyPanel"
+      class="panel"
+      hidden>
+
+      <div class="toolbar">
+
+        <div>
+          <h2>Lead Activity History</h2>
+          <p id="selectedLead" class="small"></p>
+        </div>
+
+        <button
+          id="closeHistory"
+          class="secondary">
+          Close
+        </button>
+
+      </div>
+
+      <div id="historyEntries"></div>
+
+    </section>
+
+  </div>
+
+</main>
+
+<script>
+(() => {
+  "use strict";
+
+  const API = "/v1/agency/crm";
+
+  const TRANSITIONS = {
+    new: ["contacted", "qualified", "lost"],
+    contacted: ["qualified", "lost"],
+    qualified: ["viewing_scheduled", "lost"],
+    viewing_scheduled: ["converted", "lost"],
+    lost: ["contacted"],
+    converted: []
+  };
+
+  let agencyKey = "";
+  let leads = [];
+  let refreshTimer = null;
+  let loading = false;
+
+  const $ = id => document.getElementById(id);
+
+  function showMessage(text, type = "muted") {
+    $("message").textContent = text;
+    $("message").className = "message " + type;
+  }
+
+  async function apiRequest(path, method = "GET", payload) {
+
+    const response = await fetch(API + path, {
+      method,
+      cache: "no-store",
+      headers: {
+        Authorization: "Bearer " + agencyKey,
+        Accept: "application/json",
+        ...(payload === undefined ? {} : {
+          "Content-Type": "application/json"
+        })
+      },
+      ...(payload === undefined ? {} : {
+        body: JSON.stringify(payload)
+      })
+    });
+
+    const result = await response.json()
+      .catch(() => ({}));
+
+    if (!response.ok) {
+      throw new Error(
+        typeof result.detail === "string"
+          ? result.detail
+          : "Request failed (" + response.status + ")"
+      );
+    }
+
+    return result;
+  }
+
+  function cell(row, value) {
+    const td = document.createElement("td");
+    td.textContent =
+      value === null || value === undefined
+        ? "—"
+        : String(value);
+
+    row.appendChild(td);
+    return td;
+  }
+
+  function prettyStage(value) {
+    return String(value)
+      .replaceAll("_", " ")
+      .replace(/\b\w/g, letter => letter.toUpperCase());
+  }
+
+  function renderLeads() {
+
+    const body = $("leadsBody");
+    body.replaceChildren();
+
+    const filter = $("stageFilter").value;
+
+    const filtered = leads.filter(lead =>
+      filter === "all" || lead.status === filter
+    );
+
+    if (!filtered.length) {
+      const row = document.createElement("tr");
+      cell(
+        row,
+        "No CRM leads found for this agency."
+      ).colSpan = 6;
+
+      body.appendChild(row);
+      return;
+    }
+
+    for (const lead of filtered) {
+
+      const row = document.createElement("tr");
+
+      cell(row, lead.lead_id);
+      cell(row, lead.property_id);
+      cell(row, lead.created_at);
+
+      const statusCell = cell(row, "");
+
+      const badge = document.createElement("span");
+      badge.className = "status " +
+        (
+          Object.hasOwn(TRANSITIONS, lead.status)
+            ? lead.status
+            : ""
+        );
+
+      badge.textContent = prettyStage(lead.status);
+      statusCell.replaceChildren(badge);
+
+      const actionCell = cell(row, "");
+
+      const allowed = TRANSITIONS[lead.status] || [];
+
+      if (allowed.length === 0) {
+
+        actionCell.textContent = "No next stage";
+
+      } else {
+
+        const select = document.createElement("select");
+
+        for (const stage of allowed) {
+
+          const option = document.createElement("option");
+          option.value = stage;
+          option.textContent = prettyStage(stage);
+          select.appendChild(option);
+        }
+
+        const button = document.createElement("button");
+        button.textContent = "Save";
+        button.style.marginLeft = "8px";
+
+        button.addEventListener("click", async () => {
+
+          button.disabled = true;
+          select.disabled = true;
+
+          try {
+
+            await apiRequest(
+              "/leads/" + encodeURIComponent(lead.lead_id),
+              "PATCH",
+              {status: select.value}
+            );
+
+            showMessage(
+              "CRM lead updated successfully.",
+              "success"
+            );
+
+            await loadDashboard();
+
+          } catch (error) {
+
+            showMessage(error.message, "error");
+
+          } finally {
+
+            button.disabled = false;
+            select.disabled = false;
+          }
+        });
+
+        actionCell.replaceChildren(select, button);
+      }
+
+      const historyCell = cell(row, "");
+
+      const historyButton = document.createElement("button");
+      historyButton.className = "secondary";
+      historyButton.textContent = "History";
+
+      historyButton.addEventListener("click", () => {
+        openHistory(lead.lead_id);
+      });
+
+      historyCell.replaceChildren(historyButton);
+
+      body.appendChild(row);
+    }
+  }
+
+  async function loadDashboard() {
+
+    if (!agencyKey || loading) return;
+
+    loading = true;
+
+    try {
+
+      const [summary, result] = await Promise.all([
+        apiRequest("/summary"),
+        apiRequest("/leads")
+      ]);
+
+      leads = Array.isArray(result.leads)
+        ? result.leads
+        : [];
+
+      const pipeline = summary.pipeline || {};
+
+      $("totalLeads").textContent =
+        summary.total_leads ?? leads.length;
+
+      $("newLeads").textContent = pipeline.new || 0;
+
+      $("qualifiedLeads").textContent =
+        pipeline.qualified || 0;
+
+      $("convertedLeads").textContent =
+        pipeline.converted || 0;
+
+      $("agencyLabel").textContent =
+        "Agency: " + (result.agency_id || "Unknown");
+
+      $("lastUpdated").textContent =
+        "Last updated: " +
+        new Date().toLocaleString("en-GB");
+
+      $("dashboard").hidden = false;
+      $("disconnectButton").disabled = false;
+
+      renderLeads();
+
+    } catch (error) {
+
+      showMessage(error.message, "error");
+
+    } finally {
+
+      loading = false;
+    }
+  }
+
+  async function openHistory(leadId) {
+
+    $("historyPanel").hidden = false;
+    $("selectedLead").textContent = "Lead: " + leadId;
+
+    const container = $("historyEntries");
+    container.replaceChildren();
+
+    try {
+
+      const result = await apiRequest(
+        "/leads/" + encodeURIComponent(leadId) +
+        "/history"
+      );
+
+      const activities = Array.isArray(result.activities)
+        ? result.activities
+        : [];
+
+      if (!activities.length) {
+
+        const empty = document.createElement("p");
+        empty.className = "small";
+        empty.textContent = "No activity recorded yet.";
+        container.appendChild(empty);
+
+      }
+
+      for (const activity of activities) {
+
+        const entry = document.createElement("div");
+        entry.className = "history-entry";
+
+        const title = document.createElement("strong");
+        title.textContent = prettyStage(
+          activity.activity_type || "Activity"
+        );
+
+        const description = document.createElement("p");
+
+        description.textContent =
+          prettyStage(activity.old_status || "Unknown") +
+          " → " +
+          prettyStage(activity.new_status || "Unknown");
+
+        const timestamp = document.createElement("small");
+        timestamp.className = "small";
+        timestamp.textContent =
+          activity.created_at || "";
+
+        entry.append(title, description, timestamp);
+        container.appendChild(entry);
+      }
+
+      $("historyPanel").scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+      });
+
+    } catch (error) {
+
+      showMessage(error.message, "error");
+    }
+  }
+
+  function disconnect() {
+
+    agencyKey = "";
+    leads = [];
+
+    if (refreshTimer !== null) {
+      clearInterval(refreshTimer);
+      refreshTimer = null;
+    }
+
+    $("agencyKey").value = "";
+    $("dashboard").hidden = true;
+    $("historyPanel").hidden = true;
+    $("disconnectButton").disabled = true;
+
+    showMessage("Disconnected.");
+  }
+
+  $("connectButton").addEventListener("click", async () => {
+
+    const key = $("agencyKey").value.trim();
+
+    if (!key) {
+      showMessage("Please enter an agency API key.", "error");
+      return;
+    }
+
+    disconnect();
+
+    agencyKey = key;
+    $("agencyKey").value = "";
+
+    try {
+
+      await apiRequest("/summary");
+      await loadDashboard();
+
+      showMessage(
+        "Agency CRM connected successfully.",
+        "success"
+      );
+
+      refreshTimer = setInterval(
+        loadDashboard,
+        30000
+      );
+
+    } catch (error) {
+
+      disconnect();
+      showMessage(error.message, "error");
+    }
+  });
+
+  $("disconnectButton").addEventListener(
+    "click",
+    disconnect
+  );
+
+  $("refreshButton").addEventListener(
+    "click",
+    loadDashboard
+  );
+
+  $("stageFilter").addEventListener(
+    "change",
+    renderLeads
+  );
+
+  $("closeHistory").addEventListener("click", () => {
+    $("historyPanel").hidden = true;
+  });
+
+  window.addEventListener("beforeunload", () => {
+    if (refreshTimer !== null) {
+      clearInterval(refreshTimer);
+    }
+  });
+
+})();
+</script>
+
+</body>
+</html>

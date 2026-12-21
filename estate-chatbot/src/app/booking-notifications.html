@@ -1,0 +1,222 @@
+
+<div class="notification-container">
+
+  <button
+    type="button"
+    class="bell-button"
+    aria-label="Booking notifications"
+    [attr.aria-expanded]="open()"
+    (click)="toggle()">
+
+    <span class="bell-icon">&#128276;</span>
+
+    @if (unreadCount() > 0) {
+      <span class="notification-count">
+        {{ unreadCount() > 99 ? '99+' : unreadCount() }}
+      </span>
+    }
+
+  </button>
+
+  @if (open()) {
+
+    <div class="notification-panel">
+
+      <div class="panel-header">
+
+        <div>
+          <h3>Notifications</h3>
+          <p>Booking and appointment updates</p>
+        </div>
+
+        <button
+          type="button"
+          class="close-button"
+          aria-label="Close notifications"
+          (click)="close()">
+          &times;
+        </button>
+
+      </div>
+
+      <div class="panel-actions">
+
+        <span>
+          {{ unreadCount() }} unread
+        </span>
+
+        <div class="action-buttons">
+
+          <button
+            type="button"
+            [disabled]="loading() || saving()"
+            (click)="refresh()">
+
+            Refresh
+
+          </button>
+
+          <button
+            type="button"
+            class="mark-all-button"
+            [disabled]="
+              loading() ||
+              saving() ||
+              unreadCount() === 0
+            "
+            (click)="markAllRead()">
+
+            Mark all read
+
+          </button>
+
+        </div>
+
+      </div>
+
+      @if (error()) {
+        <p class="error-message" role="alert">
+          {{ error() }}
+        </p>
+      }
+
+      @if (loading() && notifications().length === 0) {
+        <p class="empty-state">
+          Loading your notifications...
+        </p>
+      }
+
+      @if (
+        !loading() &&
+        !error() &&
+        notifications().length === 0
+      ) {
+
+        <div class="empty-state">
+          <strong>You're all caught up</strong>
+          <p>No booking updates to display yet.</p>
+        </div>
+
+      }
+
+      <div class="notification-list">
+
+        @for (
+          item of notifications();
+          track item.notification_id
+        ) {
+
+          <article
+            class="notification-item"
+            [class.unread]="!isRead(item.notification_id)">
+
+            <div class="notification-heading">
+
+              <span
+                class="event-icon"
+                [class.is-confirmed]="
+                  item.event_type === 'confirmed'
+                "
+                [class.is-cancelled]="
+                  item.event_type === 'cancelled'
+                ">
+
+                {{ eventIcon(item) }}
+
+              </span>
+
+              <div class="notification-content">
+
+                <div class="notification-title">
+
+                  <strong>
+                    {{ eventTitle(item) }}
+                  </strong>
+
+                  @if (!isRead(item.notification_id)) {
+                    <span class="new-label">
+                      New
+                    </span>
+                  }
+
+                </div>
+
+                <p class="property-label">
+                  Property {{ item.property_id }}
+                </p>
+
+                <p class="event-message">
+                  {{ item.message }}
+                </p>
+
+                @if (
+                  item.event_type !== 'cancelled' &&
+                  item.new_date &&
+                  item.new_time
+                ) {
+
+                  <p class="appointment-info">
+                    {{ appointmentLabel(item) }}
+                  </p>
+
+                }
+
+                @if (
+                  item.event_type === 'cancelled' &&
+                  item.reason
+                ) {
+
+                  <p class="reason">
+                    Reason: {{ item.reason }}
+                  </p>
+
+                }
+
+                <p class="reference">
+                  Reference: {{ item.request_id }}
+                </p>
+
+                <p class="event-date">
+                  {{ item.created_at }} UTC
+                </p>
+
+                @if (!isRead(item.notification_id)) {
+
+                  <button
+                    type="button"
+                    class="mark-read-button"
+                    [disabled]="saving() || loading()"
+                    (click)="markOneRead(item.notification_id)">
+
+                    Mark as read
+
+                  </button>
+
+                } @else {
+
+                  <span class="read-label">
+                    ✓ Read
+                  </span>
+
+                }
+
+              </div>
+
+            </div>
+
+          </article>
+
+        }
+
+      </div>
+
+      <div class="panel-footer">
+        Notifications are saved to your account.
+        Email and SMS alerts are not enabled yet.
+      </div>
+
+    </div>
+
+  }
+
+</div>
